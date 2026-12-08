@@ -232,11 +232,72 @@
         <!-- STATS -->
         <section class="section-container reveal-hidden" id="stats">
             <div class="stats-grid">
-                <div class="stat-item"><div class="stat-number" data-target="158">0</div><div class="stat-label">Chromium version</div></div>
+                <div class="stat-item"><div class="stat-number" data-target="160">0</div><div class="stat-label">Chromium version</div></div>
                 <div class="stat-item"><div class="stat-number" data-target="0">0</div><div class="stat-label">Accounts to create</div></div>
                 <div class="stat-item"><div class="stat-number" data-target="4">0</div><div class="stat-label">Steps to set up</div></div>
             </div>
         </section>
+
+        <style>.testimonial-card {
+    background: radial-gradient(circle at top left, rgba(59, 82, 223, 0.08), transparent);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 50px;
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.testimonial-text {
+    font-size: 1.4rem;
+    line-height: 1.6;
+    color: #e2e8f0;
+    font-style: italic;
+    margin-bottom: 30px;
+}
+
+.testimonial-user {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    text-align: left;
+}
+
+.user-avatar {
+    width: 44px;
+    height: 44px;
+    background-color: var(--accent-blue);
+    color: #ffffff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.testimonial-user h4 {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.testimonial-user span {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}</style>
+         <section class="section-container">
+        <div class="testimonial-card">
+            <p class="testimonial-text">"My friend Showed me this the other day. Its A good browser. And ublock Origin in Chromium These days. WOW!"</p>
+            <div class="testimonial-user">
+                <div class="user-avatar">USR</div>
+                <div>
+                    <h4>A Whister user</h4>
+                    <span>User of Whister</span>
+                </div>
+            </div>
+        </div>
+    </section>
 
         <!-- FAQ -->
         <section class="section-container reveal-hidden" id="faq">
@@ -259,11 +320,15 @@
                 </details>
                 <details class="faq-item">
                     <summary><span>Which systems are supported?</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></summary>
-                    <div class="faq-content"><p>Windows 10 and 11 (64-bit) for now. macOS and Linux builds are planned for later.</p></div>
+                    <div class="faq-content"><p>Windows 10 and 11 (64-bit) for now. macOS and Linux builds are planned for later. <h2>Development Update:macOS Build is in Progress</h2></p></div>
                 </details>
                 <details class="faq-item">
                     <summary><span>Does Whister update itself?</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></summary>
-                    <div class="faq-content"><p>Not yet. For now you install new builds from this site. Check the <a href="blog/index.html">blog</a> for release news.</p></div>
+                    <div class="faq-content"><p>Yes! Whister updates its self when you check for updates on settings > About Whister > Whister settings > About > Check for updates. </p></div>
+                </details>
+                <details class="faq-item" open>
+                    <summary><span>Can Whister play DRM-protected content?</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></summary>
+                    <div class="faq-content"><p>Unfortunately, no. Whister does not support DRM-protected content at this time. This is not our call, But getting a license is too expensive.</p></div>
                 </details>
             </div>
         </section>
