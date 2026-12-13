@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Whister for macOS — Developer Build</title>
+<meta name="description" content="Whister is now native on macOS. A fast, private browser built for people who care how the web works. Developer build — expect rough edges." />
+<meta name="theme-color" content="#05060a" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%238b7cff'/></svg>" />
+</head>
+<body>
+
+<!-- ══════════ BACKGROUND ══════════ -->
+<div class="bg" aria-hidden="true">
+  <div class="bg-dots" id="dots"></div>
+  <div class="bg-aurora"></div>
+  <div class="bg-grain"></div>
+</div>
+
+<!-- ══════════ NAV ══════════ -->
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark"></span>
+      <span class="brand-name">Whister</span>
+      <span class="chip chip-dev">dev</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#features" data-nav>Features</a>
+      <a href="#issues" data-nav>Known issues</a>
+      <a href="#install" data-nav>Install</a>
+    </nav>
+
+    <div class="nav-right">
+      <span class="build-tag">v0.9.0-dev</span>
+      <a class="btn btn-sm" href="#install">Download</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ══════════ HERO ══════════ -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="eyebrow" data-reveal>
+        <span class="pulse"></span>
+        macOS support is out now
+        <span class="eyebrow-sep"></span>
+        <span class="eyebrow-dim">Universal · arm64 + x86_64</span>
+      </div>
+
+      <h1 data-reveal style="--d:.05s">
+        The browser that<br />
+        gets out of your way,<br />
+        <span class="grad">now native on macOS.</span>
+      </h1>
+
+      <p class="lede" data-reveal style="--d:.1s">
+        Same engine. Same privacy defaults. Same speed — rebuilt as a real Mac app with
+        native trackpad gestures, a menu bar item, and workspaces that survive a restart.
+      </p>
+
+      <div class="cta-row" data-reveal style="--d:.15s">
+        <a class="btn btn-lg" href="#install">
+          Download for macOS
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="m6 11 6 6 6-6"/><path d="M5 21h14"/></svg>
+        </a>
+        <a class="btn btn-lg btn-ghost" href="#issues">Known issues</a>
+      </div>
+
+      <dl class="meta" data-reveal style="--d:.2s">
+        <div><dt>Build</dt><dd>0.9.0-dev</dd></div>
+        <div><dt>Requires</dt><dd>macOS 12+</dd></div>
+        <div><dt>Arch</dt><dd>Universal</dd></div>
+        <div><dt>Channel</dt><dd class="warn">Developer</dd></div>
+      </dl>
+    </div>
+
+    <!-- app mockup -->
+    <div class="window-wrap" data-reveal style="--d:.25s">
+      <div class="window" id="window">
+        <div class="win-bar">
+          <span class="lights"><i></i><i></i><i></i></span>
+          <div class="win-tabs">
+            <span class="win-tab is-active"><span class="fav"></span>whister.app</span>
+            <span class="win-tab"><span class="fav alt"></span>docs</span>
+            <span class="win-tab win-tab-add">+</span>
+          </div>
+          <span class="win-chip">dev</span>
+        </div>
+
+        <div class="win-cmd">
+          <span class="cmd-glyph">⌘</span>
+          <span class="cmd-placeholder">Type a URL, tab, or command…</span>
+          <span class="cmd-keys"><kbd>K</kbd></span>
+        </div>
+
+        <div class="win-body">
+          <aside class="win-side">
+            <span class="side-label">Workspaces</span>
+            <span class="side-item is-active"><span class="side-dot"></span>Work</span>
+            <span class="side-item"><span class="side-dot"></span>Research</span>
+            <span class="side-item"><span class="side-dot"></span>Personal</span>
+            <span class="side-item"><span class="side-dot"></span>Reading</span>
+          </aside>
+
+          <div class="win-main">
+            <div class="skeleton s-title"></div>
+            <div class="skeleton s-line w90"></div>
+            <div class="skeleton s-line w75"></div>
+            <div class="skeleton s-line w60"></div>
+            <div class="tiles">
+              <div class="tile"></div>
+              <div class="tile"></div>
+              <div class="tile"></div>
+              <div class="tile"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="window-glow" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ TICKER ══════════ -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>Apple silicon native</span><span class="sep">◆</span>
+      <span>Zero telemetry by default</span><span class="sep">◆</span>
+      <span>Vertical tabs</span><span class="sep">◆</span>
+      <span>Command bar</span><span class="sep">◆</span>
+      <span>E2E encrypted sync</span><span class="sep">◆</span>
+      <span>Trackpad gestures</span><span class="sep">◆</span>
+      <span>Extension support</span><span class="sep">◆</span>
+      <span>Menu bar capture</span><span class="sep">◆</span>
+      <span>Apple silicon native</span><span class="sep">◆</span>
+      <span>Zero telemetry by default</span><span class="sep">◆</span>
+      <span>Vertical tabs</span><span class="sep">◆</span>
+      <span>Command bar</span><span class="sep">◆</span>
+      <span>E2E encrypted sync</span><span class="sep">◆</span>
+      <span>Trackpad gestures</span><span class="sep">◆</span>
+      <span>Extension support</span><span class="sep">◆</span>
+      <span>Menu bar capture</span><span class="sep">◆</span>
+    </div>
+  </div>
+
+  <!-- ══════════ FEATURES ══════════ -->
+  <section class="section" id="features">
+    <div class="section-head" data-reveal>
+      <span class="kicker">01 — Capabilities</span>
+      <h2>Everything that made Whister worth using, rebuilt for macOS.</h2>
+    </div>
+
+    <div class="bento">
+
+      <article class="card card-lg" data-reveal data-spot>
+        <div class="card-body">
+          <span class="card-tag">Performance</span>
+          <h3>Native on Apple silicon</h3>
+          <p>A universal binary that runs arm64 first and falls back to Intel. Cold start is measured in hundreds of milliseconds, not seconds.</p>
+        </div>
+        <div class="bars" aria-hidden="true">
+          <div class="bar-row"><span class="bar-label">Whister</span><span class="bar"><i style="--w:38%"></i></span><span class="bar-val">0.4s</span></div>
+          <div class="bar-row"><span class="bar-label">Chromium</span><span class="bar"><i style="--w:72%"></i></span><span class="bar-val">1.1s</span></div>
+          <div class="bar-row"><span class="bar-label">Firefox</span><span class="bar"><i style="--w:100%"></i></span><span class="bar-val">1.6s</span></div>
+          <span class="bars-note">Cold start, M-series, median of 20 runs</span>
+        </div>
+      </article>
+
+      <article class="card" data-reveal data-spot style="--d:.05s">
+        <span class="card-tag">Privacy</span>
+        <h3>Private by default</h3>
+        <p>No telemetry unless you opt in, third-party cookies blocked, fingerprint surfaces reduced out of the box. Nothing to configure.</p>
+        <div class="chips">
+          <span class="chip">0 trackers</span>
+          <span class="chip">E2E sync</span>
+        </div>
+      </article>
+
+      <article class="card" data-reveal data-spot style="--d:.1s">
+        <span class="card-tag">Navigation</span>
+        <h3>Vertical tabs &amp; workspaces</h3>
+        <p>Group tabs into named workspaces that survive restarts. Switch with a keystroke instead of hunting a tab strip.</p>
+      </article>
+
+      <article class="card card-wide" data-reveal data-spot style="--d:.15s">
+        <div class="card-body">
+          <span class="card-tag">Speed</span>
+          <h3>One command bar for everything</h3>
+          <p>URLs, history, open tabs, and actions in a single input. No menus, no mouse.</p>
+        </div>
+        <div class="keys" aria-hidden="true">
+          <kbd>⌘</kbd><kbd>K</kbd>
+        </div>
+      </article>
+
+      <article class="card" data-reveal data-spot style="--d:.2s">
+        <span class="card-tag">Input</span>
+        <h3>Real trackpad gestures</h3>
+        <p>Two-finger swipe for back and forward, three-finger swipe between workspaces, pinch-to-zoom that behaves like a Mac app should.</p>
+      </article>
+
+      <article class="card" data-reveal data-spot style="--d:.25s">
+        <span class="card-tag">Extensibility</span>
+        <h3>Extension support</h3>
+        <p>Install from the Chrome Web Store or load an unpacked extension for development. Compatibility is good, not universal — yet.</p>
+      </article>
+
+      <article class="card" data-reveal data-spot style="--d:.3s">
+        <span class="card-tag">System</span>
+        <h3>Menu bar &amp; shortcuts</h3>
+        <p>Native menu bar, system-level shortcuts, and a menu bar item for quick capture and workspace switching.</p>
+      </article>
+
+      <article class="card card-lg" data-reveal data-spot style="--d:.35s">
+        <div class="card-body">
+          <span class="card-tag">Sync</span>
+          <h3>End-to-end encrypted sync</h3>
+          <p>Bookmarks, workspaces, and settings sync between your Mac and existing Whister installs. The key never leaves your device.</p>
+        </div>
+        <div class="sync" aria-hidden="true">
+          <span class="node">Mac</span>
+          <span class="wire"><i></i></span>
+          <span class="node node-accent">Cloud</span>
+          <span class="wire"><i></i></span>
+          <span class="node">Linux</span>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ══════════ ISSUES ══════════ -->
+  <section class="section" id="issues">
+    <div class="section-head" data-reveal>
+      <span class="kicker">02 — Known issues</span>
+      <h2>This is a developer build. Here's what's already broken.</h2>
+      <p class="section-sub">You don't need to report these — we know. Anything else, send it with the build number from <strong>Whister → About Whister</strong>.</p>
+    </div>
+
+    <div class="issues">
+
+      <article class="issue" data-reveal>
+        <div class="issue-head">
+          <span class="sev sev-broken">Broken</span>
+          <h3>New tab page may be broken</h3>
+          <span class="issue-id">WH-1042</span>
+        </div>
+        <p>
+          The new tab page can render blank, fail to load its background image, or show stale shortcuts.
+          It's intermittent and usually clears after a restart.
+        </p>
+        <details>
+          <summary>Workaround</summary>
+          <p>Open a new window (<kbd>⌘</kbd><kbd>N</kbd>) instead of a new tab. If the page stays blank, quit and relaunch — the state is cached per session.</p>
+        </details>
+      </article>
+
+      <article class="issue" data-reveal style="--d:.05s">
+        <div class="issue-head">
+          <span class="sev sev-missing">Missing</span>
+          <h3>uBlock Origin may not be included</h3>
+          <span class="issue-id">WH-1038</span>
+        </div>
+        <p>
+          The bundled uBlock Origin build is not shipped with this macOS developer build.
+          Whister's own tracker blocking is still active and on by default.
+        </p>
+        <details>
+          <summary>Workaround</summary>
+          <p>Install uBlock Origin manually from the Chrome Web Store, or load it unpacked from <code>chrome://extensions</code> with developer mode enabled. The bundled version returns in a later build.</p>
+        </details>
+      </article>
+
+      <article class="issue issue-expected" data-reveal style="--d:.1s">
+        <div class="issue-head">
+          <span class="sev sev-expected">Expected</span>
+          <h3>This is a developer build</h3>
+          <span class="issue-id">WH-1000</span>
+        </div>
+        <p>
+          Pre-release software: no auto-update channel yet, crash reports are opt-in, and settings may reset between builds.
+        </p>
+        <details>
+          <summary>What that means for you</summary>
+          <p>Don't make it your only browser yet, and keep a backup of anything you care about. Builds are unsigned, so Gatekeeper will warn on first launch.</p>
+        </details>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ══════════ INSTALL ══════════ -->
+  <section class="section" id="install">
+    <div class="install" data-reveal>
+      <div class="install-copy">
+        <span class="kicker">03 — Install</span>
+        <h2>Two ways to get it on your Mac.</h2>
+        <p class="section-sub">Requires macOS 12 Monterey or later. Universal build for Apple silicon and Intel.</p>
+
+        <ol class="steps">
+          <li><span class="step-n">1</span><div><strong>Download</strong> the <code>.dmg</code> for the developer build.</div></li>
+          <li><span class="step-n">2</span><div>Open it and drag <strong>Whister</strong> into <strong>Applications</strong>.</div></li>
+          <li><span class="step-n">3</span><div>First launch: right-click the app and choose <strong>Open</strong> — the build is unsigned, so Gatekeeper will warn.</div></li>
+          <li><span class="step-n">4</span><div>Check <strong>Whister → About Whister</strong> for the build number before reporting bugs.</div></li>
+        </ol>
+      </div>
+
+      <div class="install-panel">
+        <div class="terminal">
+          <div class="term-bar">
+            <span class="lights sm"><i></i><i></i><i></i></span>
+            <span class="term-title">zsh — whister</span>
+            <button class="copy" id="copyBtn" type="button" aria-label="Copy install command">Copy</button>
+          </div>
+          <pre class="term-body"><code id="cmd"><span class="prompt">$</span> curl -fsSL https://get.whister.app/macos | sh</code></pre>
+        </div>
+
+        <a class="btn btn-lg btn-block" href="#" aria-disabled="true">Download .dmg</a>
+        <p class="tiny">Developer build · unsigned · no auto-update channel</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-left">
+    <span class="brand-mark sm"></span>
+    <span>Whister</span>
+    <span class="foot-sep">/</span>
+    <span class="muted">Developer build for macOS</span>
+  </div>
+  <div class="foot-right">
+    <span class="muted">Build 0.9.0-dev</span>
+    <span class="foot-sep">/</span>
+    <span class="muted">Pre-release software</span>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
