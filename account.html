@@ -2,14 +2,25 @@
 <html lang="en">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Whister Security Account</title><link rel="icon" href="whister-logo.png"><link rel="stylesheet" href="security.css"></head>
 <body>
-<main class="security-main standalone-incident">
-    <a class="row-link" href="security.html">← Security dashboard</a>
-    <header class="security-topbar" style="margin-top:32px;"><div><p class="eyebrow">Protected account</p><h1>Your security account</h1><p class="subtitle">Identity and permissions are provided by Cloudflare Access.</p></div><div class="topbar-actions"><a class="outline-button" href="https://security-api.whisterbrowser.com/cdn-cgi/access/logout">Sign out</a></div></header>
-    <section class="dashboard-panel">
-        <p class="eyebrow">Signed-in identity</p>
-        <h2 id="account-email">Retrieving account…</h2>
-        <p id="account-role" class="subtitle"></p>
-        <p id="account-error" class="status-partial"></p>
+<main class="account-page">
+    <a class="row-link account-back" href="security.html">← Security dashboard</a>
+    <section class="account-card">
+        <div class="account-card-header">
+            <div class="account-mark"><img src="whister-logo.png" alt=""></div>
+            <div>
+                <p class="eyebrow">Whister Security</p>
+                <h1>Your security account</h1>
+                <p class="subtitle">Your identity is protected by Cloudflare Access.</p>
+            </div>
+            <a class="outline-button" href="https://security-api.whisterbrowser.com/cdn-cgi/access/logout">Sign out</a>
+        </div>
+        <div class="account-identity">
+            <p class="eyebrow">Signed-in identity</p>
+            <h2 id="account-email">Retrieving account…</h2>
+            <p id="account-role" class="account-role"></p>
+            <p id="account-error" class="status-partial"></p>
+        </div>
+        <a class="account-action" href="security-incidents.html">Submit or review security reports <span>→</span></a>
     </section>
 </main>
 <script>

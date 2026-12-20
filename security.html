@@ -57,13 +57,13 @@
             <section class="dashboard-grid" aria-label="Security overview">
                 <article class="metric-card metric-alert">
                     <span class="metric-label">Open incidents</span>
-                    <strong>1</strong>
-                    <span class="metric-foot">High severity · remediation active</span>
+                    <strong id="open-incident-count">—</strong>
+                    <span id="open-incident-foot" class="metric-foot">Loading live incident count…</span>
                 </article>
                 <article class="metric-card">
-                    <span class="metric-label">Update trust</span>
-                    <strong>3/3</strong>
-                    <span class="metric-foot">Manifest · hash · signer checks</span>
+                    <span class="metric-label">Total incidents</span>
+                    <strong id="total-incident-count">—</strong>
+                    <span id="total-incident-foot" class="metric-foot">Loading incident history…</span>
                 </article>
                 <article class="metric-card">
                     <span class="metric-label">Cloud origin</span>
@@ -80,7 +80,7 @@
                     </div>
                     <div class="panel-actions">
                         <label class="search-box"><span>⌕</span><input id="incident-search" type="search" placeholder="Search incidents" autocomplete="off"></label>
-                        <a class="incident-count" href="security-incidents.html">Open full log →</a>
+                        <a id="incident-log-link" class="incident-count" href="security-incidents.html">Open full log →</a>
                     </div>
                 </div>
                 <div class="table-wrap">

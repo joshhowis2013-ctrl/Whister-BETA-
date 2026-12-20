@@ -17,6 +17,44 @@ function incidentUrl(incident) {
     return `security-incident.html?incident=${encodeURIComponent(`${incident.date}-${slug}`)}`;
 }
 
+function apiError(response, fallback) {
+    const contentType = response.headers.get("content-type") || "";
+    if (!contentType.includes("application/json")) {
+        return new Error("You are not signed in. Open the security sign-in page and try again.");
+    }
+    return response.json().then((result) =>
+        new Error(result.error || fallback));
+}
+
+function statusLabel(status) {
+    return status === "Resolved" ? "Fixed" : status;
+}
+
+function updateIncidentMetrics() {
+    const openIncidents = incidents.filter((incident) => incident.status !== "Resolved");
+    const highSeverity = openIncidents.filter((incident) =>
+        incident.severity === "HIGH" || incident.severity === "CRITICAL");
+    const openCount = document.getElementById("open-incident-count");
+    const openFoot = document.getElementById("open-incident-foot");
+    const totalCount = document.getElementById("total-incident-count");
+    const totalFoot = document.getElementById("total-incident-foot");
+    const logLink = document.getElementById("incident-log-link");
+    if (openCount) openCount.textContent = String(openIncidents.length);
+    if (openFoot) {
+        openFoot.textContent = highSeverity.length
+            ? `${highSeverity.length} high-severity · remediation active`
+            : "No high-severity remediation currently active";
+    }
+    if (totalCount) totalCount.textContent = String(incidents.length);
+    if (totalFoot) {
+        const fixedCount = incidents.filter((incident) => incident.status === "Resolved").length;
+        totalFoot.textContent = fixedCount
+            ? `${fixedCount} fixed · live register`
+            : "Live register";
+    }
+    if (logLink) logLink.textContent = `Open full log (${incidents.length}) →`;
+}
+
 function renderIncidents(query = "") {
     const body = document.getElementById("incident-table-body");
     if (!body) return;
@@ -31,7 +69,7 @@ function renderIncidents(query = "") {
                 <td><strong>${escapeHtml(incident.title)}</strong><small>${escapeHtml(incident.summary)}</small></td>
                 <td><span class="severity-high">${escapeHtml(incident.severity)}</span></td>
                 <td>${escapeHtml(incident.surface).replace(" / ", "<br>")}</td>
-                <td><span class="status-partial">${escapeHtml(incident.status)}</span></td>
+                <td><span class="${incident.status === "Resolved" ? "status-resolved" : "status-partial"}">${escapeHtml(statusLabel(incident.status))}</span></td>
                 <td><a class="row-link" href="${incidentUrl(incident)}">Details →</a></td>
             </tr>`).join("")
         : `<tr><td colspan="6">No incidents match “${query}”.</td></tr>`;
@@ -66,12 +104,13 @@ async function loadIncidents(query) {
         const response = await fetch(`${SECURITY_API}/api/incidents${query ? `?q=${encodeURIComponent(query)}` : ""}`, {
             credentials: "include"
         });
-        if (!response.ok) throw new Error(response.status === 401 ? "Sign in through the security account to view incidents." : "Could not retrieve incidents.");
+        if (!response.ok) throw await apiError(response, "Could not retrieve incidents.");
         const result = await response.json();
         incidents = result.incidents || [];
+        updateIncidentMetrics();
         renderIncidents(query);
     } catch (error) {
-        body.innerHTML = `<tr><td colspan="6">${error.message}</td></tr>`;
+        body.innerHTML = `<tr><td colspan="6">${escapeHtml(error.message || "Could not retrieve incidents.")}</td></tr>`;
     }
 }
 
@@ -82,7 +121,7 @@ async function loadRequests() {
     try {
         const response = await fetch(`${SECURITY_API}/api/incident-requests`, { credentials: "include" });
         if (response.status === 403 || response.status === 401) return;
-        if (!response.ok) throw new Error("Could not retrieve report requests.");
+        if (!response.ok) throw await apiError(response, "Could not retrieve report requests.");
         const result = await response.json();
         queue.hidden = false;
         const requests = result.requests || [];
@@ -116,11 +155,11 @@ async function reviewRequest(id, action) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ note })
     });
-    const result = await response.json();
     if (!response.ok) {
-        window.alert(result.error || "Request review failed.");
+        window.alert((await apiError(response, "Request review failed.")).message);
         return;
     }
+    const result = await response.json();
     await loadRequests();
     if (result.slug) window.location.href = `security-incident.html?incident=${encodeURIComponent(result.slug)}`;
 }
@@ -137,8 +176,12 @@ async function createIncident(formElement) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(Object.fromEntries(form.entries()))
         });
+        if (!response.ok) throw await apiError(response, "Incident could not be created.");
         const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "Incident could not be created.");
+        if (result.slug) {
+            window.location.href = `security-incident.html?incident=${encodeURIComponent(result.slug)}`;
+            return;
+        }
         window.alert("Your report was submitted. A Whister security administrator will review it before publication.");
         formElement.reset();
         submit.disabled = false;
