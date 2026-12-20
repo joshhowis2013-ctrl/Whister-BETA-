@@ -131,3 +131,24 @@ h2 { font-size: 19px; }
     .incident-form { grid-template-columns: 1fr; }
     .incident-form label:nth-child(2), .incident-form label:nth-child(3), .incident-form button { grid-column: auto; }
 }
+.security-login {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    gap: 28px;
+    padding: 32px;
+}
+
+.security-login-card {
+    width: min(100%, 560px);
+}
+
+.security-login-card h1 {
+    margin: 0 0 12px;
+}
+
+.security-login-note {
+    margin: 22px 0 0;
+    color: var(--muted-text);
+}
+

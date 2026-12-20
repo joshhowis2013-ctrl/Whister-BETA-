@@ -1,6 +1,12 @@
 const SECURITY_API = "https://security-api.whisterbrowser.com";
 let incidents = [];
 
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[character]));
+}
+
 function incidentUrl(incident) {
     if (incident.slug) {
         return `security-incident.html?incident=${encodeURIComponent(incident.slug)}`;
@@ -22,10 +28,10 @@ function renderIncidents(query = "") {
         ? matches.map((incident) => `
             <tr>
                 <td><time datetime="${incident.date}">${new Date(`${incident.date}T00:00:00Z`).toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric", timeZone: "UTC"})}</time></td>
-                <td><strong>${incident.title}</strong><small>${incident.summary}</small></td>
-                <td><span class="severity-high">${incident.severity}</span></td>
-                <td>${incident.surface.replace(" / ", "<br>")}</td>
-                <td><span class="status-partial">${incident.status}</span></td>
+                <td><strong>${escapeHtml(incident.title)}</strong><small>${escapeHtml(incident.summary)}</small></td>
+                <td><span class="severity-high">${escapeHtml(incident.severity)}</span></td>
+                <td>${escapeHtml(incident.surface).replace(" / ", "<br>")}</td>
+                <td><span class="status-partial">${escapeHtml(incident.status)}</span></td>
                 <td><a class="row-link" href="${incidentUrl(incident)}">Details →</a></td>
             </tr>`).join("")
         : `<tr><td colspan="6">No incidents match “${query}”.</td></tr>`;
@@ -38,6 +44,7 @@ window.addEventListener("DOMContentLoaded", () => {
         loader?.classList.add("is-hidden");
         dashboard?.removeAttribute("aria-hidden");
         loadIncidents(new URLSearchParams(window.location.search).get("q") || "");
+        loadRequests();
         document.getElementById("incident-search")?.addEventListener("input", (event) => {
             const query = event.target.value;
             const url = new URL(window.location.href);
@@ -68,13 +75,63 @@ async function loadIncidents(query) {
     }
 }
 
+async function loadRequests() {
+    const queue = document.getElementById("review-queue");
+    const body = document.getElementById("request-table-body");
+    if (!queue || !body) return;
+    try {
+        const response = await fetch(`${SECURITY_API}/api/incident-requests`, { credentials: "include" });
+        if (response.status === 403 || response.status === 401) return;
+        if (!response.ok) throw new Error("Could not retrieve report requests.");
+        const result = await response.json();
+        queue.hidden = false;
+        const requests = result.requests || [];
+        body.innerHTML = requests.length
+            ? requests.map((item) => `
+                <tr>
+                    <td>${escapeHtml(item.date)}</td>
+                    <td><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.summary)}</small></td>
+                    <td><span class="severity-high">${escapeHtml(item.severity)}</span></td>
+                    <td>${escapeHtml(item.submitted_by || "Unknown")}</td>
+                    <td>${item.status === "Pending"
+                        ? `<button class="row-link request-action" data-action="approve" data-id="${escapeHtml(item.id)}">Approve</button>
+                           <button class="row-link request-action" data-action="reject" data-id="${escapeHtml(item.id)}">Reject</button>`
+                        : escapeHtml(item.status)}</td>
+                </tr>`).join("")
+            : `<tr><td colspan="5">No report requests.</td></tr>`;
+        body.querySelectorAll(".request-action").forEach((button) => {
+            button.addEventListener("click", () => reviewRequest(button.dataset.id, button.dataset.action));
+        });
+    } catch {
+        queue.hidden = true;
+    }
+}
+
+async function reviewRequest(id, action) {
+    const note = window.prompt(action === "approve" ? "Optional approval note:" : "Reason for rejection:");
+    if (note === null) return;
+    const response = await fetch(`${SECURITY_API}/api/incident-requests/${encodeURIComponent(id)}/${action}`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ note })
+    });
+    const result = await response.json();
+    if (!response.ok) {
+        window.alert(result.error || "Request review failed.");
+        return;
+    }
+    await loadRequests();
+    if (result.slug) window.location.href = `security-incident.html?incident=${encodeURIComponent(result.slug)}`;
+}
+
 async function createIncident(formElement) {
     const form = new FormData(formElement);
     const submit = formElement.querySelector("button[type=submit]");
     submit.disabled = true;
-    submit.textContent = "Creating secure record…";
+    submit.textContent = "Submitting for review…";
     try {
-        const response = await fetch(`${SECURITY_API}/api/incidents`, {
+        const response = await fetch(`${SECURITY_API}/api/incident-requests`, {
             method: "POST",
             credentials: "include",
             headers: { "Content-Type": "application/json" },
@@ -82,10 +139,13 @@ async function createIncident(formElement) {
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Incident could not be created.");
-        window.location.href = `security-incident.html?incident=${encodeURIComponent(result.slug)}`;
+        window.alert("Your report was submitted. A Whister security administrator will review it before publication.");
+        formElement.reset();
+        submit.disabled = false;
+        submit.textContent = "Submit for review →";
     } catch (error) {
         submit.disabled = false;
-        submit.textContent = "Create incident URL →";
+        submit.textContent = "Submit for review →";
         window.alert(error.message);
     }
 }
