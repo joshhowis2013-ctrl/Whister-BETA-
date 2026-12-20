@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Whister security dashboard and incident log.">
+    <meta name="theme-color" content="#080b12">
+    <title>Whister Security Dashboard</title>
+    <link rel="icon" type="image/png" href="whister-logo.png">
+    <link rel="stylesheet" href="security.css">
+</head>
+<body>
+    <div id="security-loader" class="security-loader" role="status" aria-live="polite">
+        <div class="loader-mark"><img src="whister-logo.png" alt=""></div>
+        <div class="loader-spinner"></div>
+        <p>Retrieving security incidents<span class="loading-dots" aria-hidden="true"></span></p>
+    </div>
+
+    <div class="security-shell" id="security-dashboard" aria-hidden="true">
+        <aside class="security-sidebar">
+            <a class="security-brand" href="index.html">
+                <span class="security-brand-mark"><img src="whister-logo.png" alt=""></span>
+                <span><strong>WHISTER</strong><small>Security center</small></span>
+            </a>
+            <div class="sidebar-label">Workspace</div>
+            <nav class="security-nav" aria-label="Security dashboard">
+                <a href="account.html"><span>◎</span>Your account</a>
+                <a class="active" href="security.html"><span>▦</span>Overview</a>
+                <a href="security-incidents.html"><span>!</span>Incident log</a>
+                <a href="security-controls.html"><span>✓</span>Update controls</a>
+                <a href="security-next-steps.html"><span>→</span>Next steps</a>
+            </nav>
+            <div class="sidebar-label">Whister</div>
+            <nav class="security-nav">
+                <a href="index.html"><span>⌂</span>Back to website</a>
+                <a href="blog/index.html"><span>◫</span>Read the blog</a>
+            </nav>
+            <div class="sidebar-footer">
+                <span class="status-dot"></span>
+                <div><strong>Monitoring active</strong><small>Last reviewed Dec 20, 2026</small></div>
+            </div>
+        </aside>
+
+        <main class="security-main">
+            <header class="security-topbar">
+                <div>
+                    <p class="eyebrow">Security operations</p>
+                    <h1>Security dashboard</h1>
+                    <p class="subtitle">Release trust, incident status, and response actions in one place.</p>
+                </div>
+                <div class="topbar-actions">
+                    <span class="environment-pill"><i></i> Public status</span>
+                    <a href="blog/security-incident-2026-12-20.html" class="outline-button">View report</a>
+                </div>
+            </header>
+
+            <section class="dashboard-grid" aria-label="Security overview">
+                <article class="metric-card metric-alert">
+                    <span class="metric-label">Open incidents</span>
+                    <strong>1</strong>
+                    <span class="metric-foot">High severity · remediation active</span>
+                </article>
+                <article class="metric-card">
+                    <span class="metric-label">Update trust</span>
+                    <strong>3/3</strong>
+                    <span class="metric-foot">Manifest · hash · signer checks</span>
+                </article>
+                <article class="metric-card">
+                    <span class="metric-label">Cloud origin</span>
+                    <strong class="green-text">Healthy</strong>
+                    <span class="metric-foot">No feed compromise detected</span>
+                </article>
+            </section>
+
+            <section class="dashboard-panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">Live register</p>
+                        <h2>Incident log</h2>
+                    </div>
+                    <div class="panel-actions">
+                        <label class="search-box"><span>⌕</span><input id="incident-search" type="search" placeholder="Search incidents" autocomplete="off"></label>
+                        <a class="incident-count" href="security-incidents.html">Open full log →</a>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="incident-table">
+                        <caption>Whister security incident history</caption>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Incident</th>
+                                <th>Severity</th>
+                                <th>Surface</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="incident-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="dashboard-columns">
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div><p class="eyebrow">Trust chain</p><h2>Update controls</h2></div>
+                    </div>
+                    <ul class="control-list">
+                        <li><span class="control-icon">✓</span><div><strong>Signed manifest</strong><small>ECDSA signature validation is required.</small></div><b>Active</b></li>
+                        <li><span class="control-icon">✓</span><div><strong>SHA-256 integrity</strong><small>Downloaded bytes must match the release hash.</small></div><b>Active</b></li>
+                        <li><span class="control-icon">✓</span><div><strong>Authenticode signer</strong><small>Windows trust and Whister thumbprint are checked.</small></div><b>Active</b></li>
+                    </ul>
+                </article>
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div><p class="eyebrow">Response plan</p><h2>Next steps</h2></div>
+                    </div>
+                    <ol class="next-steps">
+                        <li>Validate on clean Windows 10 and 11 systems.</li>
+                        <li>Confirm the Cloudflare-served release artifact.</li>
+                        <li>Publish only after trust checks pass.</li>
+                        <li>Add an automated WinVerifyTrust smoke test.</li>
+                    </ol>
+                </article>
+            </section>
+
+            <footer class="security-footer">
+                <span>Whister Security Center · Public incident transparency</span>
+                <a href="index.html">Return to Whister</a>
+            </footer>
+        </main>
+    </div>
+    <script src="security.js"></script>
+</body>
+</html>

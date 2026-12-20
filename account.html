@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Whister Security Account</title><link rel="icon" href="whister-logo.png"><link rel="stylesheet" href="security.css"></head>
+<body>
+<main class="security-main standalone-incident">
+    <a class="row-link" href="security.html">← Security dashboard</a>
+    <header class="security-topbar" style="margin-top:32px;"><div><p class="eyebrow">Protected account</p><h1>Your security account</h1><p class="subtitle">Identity and permissions are provided by Cloudflare Access.</p></div><div class="topbar-actions"><a class="outline-button" href="https://security-api.whisterbrowser.com/cdn-cgi/access/logout">Sign out</a></div></header>
+    <section class="dashboard-panel">
+        <p class="eyebrow">Signed-in identity</p>
+        <h2 id="account-email">Retrieving account…</h2>
+        <p id="account-role" class="subtitle"></p>
+        <p id="account-error" class="status-partial"></p>
+    </section>
+</main>
+<script>
+(async () => {
+    try {
+        const response = await fetch("https://security-api.whisterbrowser.com/api/me", {credentials: "include"});
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Sign in through Cloudflare Access to continue.");
+        document.getElementById("account-email").textContent = result.user.email;
+        document.getElementById("account-role").textContent = `Role: ${result.user.role}`;
+    } catch (error) {
+        document.getElementById("account-email").textContent = "Authentication required";
+        document.getElementById("account-error").textContent = error.message;
+    }
+})();
+</script>
+</body>
+</html>

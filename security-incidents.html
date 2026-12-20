@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whister Incident Log</title>
+    <link rel="icon" href="whister-logo.png">
+    <link rel="stylesheet" href="security.css">
+</head>
+<body>
+    <div class="security-shell">
+        <aside class="security-sidebar">
+            <a class="security-brand" href="index.html"><span class="security-brand-mark"><img src="whister-logo.png" alt=""></span><span><strong>WHISTER</strong><small>Security center</small></span></a>
+            <div class="sidebar-label">Workspace</div>
+            <nav class="security-nav"><a href="security.html"><span>▦</span>Overview</a><a class="active" href="security-incidents.html"><span>!</span>Incident log</a><a href="security-controls.html"><span>✓</span>Update controls</a><a href="security-next-steps.html"><span>→</span>Next steps</a></nav>
+            <div class="sidebar-label">Whister</div>
+            <nav class="security-nav"><a href="index.html"><span>⌂</span>Back to website</a><a href="blog/index.html"><span>◫</span>Read the blog</a></nav>
+            <div class="sidebar-footer"><span class="status-dot"></span><div><strong>Monitoring active</strong><small>Last reviewed Dec 20, 2026</small></div></div>
+        </aside>
+        <main class="security-main">
+            <header class="security-topbar"><div><p class="eyebrow">Workspace / Incident log</p><h1>Security incidents</h1><p class="subtitle">Searchable records of Whister security events and response status.</p></div><div class="topbar-actions"><a href="security.html" class="outline-button">← Overview</a></div></header>
+            <section class="dashboard-panel">
+                <div class="panel-heading"><div><p class="eyebrow">Live register</p><h2>Tracked incidents</h2></div><label class="search-box"><span>⌕</span><input id="incident-search" type="search" placeholder="Search incidents" autocomplete="off"></label></div>
+                <div class="table-wrap"><table class="incident-table"><thead><tr><th>Date</th><th>Incident</th><th>Severity</th><th>Surface</th><th>Status</th><th></th></tr></thead><tbody id="incident-table-body"></tbody></table></div>
+            </section>
+            <section class="dashboard-panel">
+                <div class="panel-heading"><div><p class="eyebrow">Operations</p><h2>Log a security incident</h2></div></div>
+                <form id="security-log-form" class="incident-form">
+                    <label>Date<input name="date" type="date" required></label>
+                    <label>Incident title<input name="title" type="text" placeholder="Example: Installer validation failure" required></label>
+                    <label>Summary<textarea name="summary" rows="3" placeholder="Short description of what happened" required></textarea></label>
+                    <label>Surface<input name="surface" type="text" placeholder="Installer / updater / website" required></label>
+                    <label>Severity<select name="severity"><option>LOW</option><option>MEDIUM</option><option selected>HIGH</option><option>CRITICAL</option></select></label>
+                    <label>Status<select name="status"><option>Open</option><option selected>Partially resolved</option><option>Resolved</option></select></label>
+                    <button class="outline-button" type="submit">Create incident URL →</button>
+                </form>
+            </section>
+            <footer class="security-footer"><span>Whister Security Center · Public incident transparency</span><a href="index.html">Return to Whister</a></footer>
+        </main>
+    </div>
+    <script src="security.js"></script>
+</body>
+</html>

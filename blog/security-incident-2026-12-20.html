@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Whister's December 20, 2026 high-severity online installer security incident report.">
+    <meta name="theme-color" content="#071426">
+    <title>Whister online installer security incident</title>
+    <link rel="icon" type="image/png" href="../whister-logo.png">
+    <link rel="stylesheet" href="../whister.css?v=5">
+    <link rel="stylesheet" href="../ie.css?v=3">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-left">
+            <div class="logo">
+                <a href="../index.html" aria-label="Whister home">
+                    <img src="../whister-logo.png" width="30" height="30" alt="">Whister
+                </a>
+            </div>
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="index.html">Blog</a>
+            </nav>
+        </div>
+        <a class="nav-cta" href="../index.html#all-platforms">Download</a>
+    </header>
+
+    <main class="article-wrapper">
+        <a href="index.html" class="back-link">&larr; All articles</a>
+        <article>
+            <header>
+                <p class="article-meta"><time datetime="2026-12-20">December 20, 2026</time> · Whister Software</p>
+                <h1 class="article-title">Online installer security incident</h1>
+                <p style="display:inline-block;margin:0 0 28px;padding:8px 13px;border:1px solid #fb923c;border-radius:999px;background:rgba(249,115,22,.14);color:#fed7aa;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">HIGH severity · Partially resolved</p>
+            </header>
+
+            <div class="article-content">
+                <h2>Summary</h2>
+                <p>During security hardening of Whister&rsquo;s online installer, a native Windows trust-verification call was imported with the wrong entry-point name. The installer crashed when it reached Authenticode verification instead of showing a normal validation error.</p>
+
+                <h2>Impact</h2>
+                <p>The affected online installer could terminate before installation on Windows. We found no evidence that the Cloudflare update origin, R2 object store, release manifest, or user data was compromised. The failure was a client-side availability issue introduced by the trust-verification hardening change.</p>
+
+                <h2>Cloudflare and update-feed status</h2>
+                <p>The update feed remains protected by HTTPS, signed manifest verification, SHA-256 validation, and Authenticode signer checks. Cloudflare continues to serve the release objects; the incident did not require changing the update bucket or weakening the feed controls.</p>
+
+                <h2>Root cause</h2>
+                <p>The Windows API exports <code>WinVerifyTrust</code>, but the animated installer&rsquo;s P/Invoke declaration used the managed method name as the native entry point. That produced a <code>System.EntryPointNotFoundException</code> during online installer verification.</p>
+
+                <h2>Remediation so far</h2>
+                <ul>
+                    <li>Corrected the P/Invoke entry point to the Windows <code>WinVerifyTrust</code> export.</li>
+                    <li>Kept manifest signature, channel, URL, hash, size, and Authenticode checks enabled.</li>
+                    <li>Added UI handling so validation failures go to the error page instead of crashing.</li>
+                    <li>Added preserved failure details to the local installer log.</li>
+                    <li>Rebuilt the online installer and verified the updater trust component builds.</li>
+                </ul>
+
+                <h2>Next steps</h2>
+                <ol>
+                    <li>Test the corrected installer across clean Windows 10 and Windows 11 environments.</li>
+                    <li>Publish the corrected online installer only after installation and signature checks pass.</li>
+                    <li>Add an automated smoke test for the native trust-verification path.</li>
+                    <li>Continue monitoring installer failure reports and update-feed integrity.</li>
+                </ol>
+
+                <p><strong>Status:</strong> The crash cause is identified and fixed in the build source. Public distribution should use the corrected artifact after release validation is complete.</p>
+            </div>
+        </article>
+    </main>
+
+    <footer class="wf-main-footer">
+        <div class="wf-footer-copyright" style="margin-top:0;border-top:0;padding-top:0;">
+            <p>&copy; 2026 Whister Software. All rights reserved.</p>
+            <p><a href="../index.html" style="color:var(--muted);text-decoration:none;">Back to home</a></p>
+        </div>
+    </footer>
+</body>
+</html>

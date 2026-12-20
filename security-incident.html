@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Whister Security Incident</title><link rel="icon" href="whister-logo.png"><link rel="stylesheet" href="security.css"></head>
+<body>
+<main class="security-main standalone-incident">
+    <a class="row-link" href="security-incidents.html">← Incident log</a>
+    <header class="security-topbar"><div><p class="eyebrow">Generated incident record</p><h1 id="incident-title">Loading incident…</h1><p class="subtitle" id="incident-meta"></p></div></header>
+    <section class="dashboard-panel">
+        <h2>Incident details</h2>
+        <p id="incident-summary">Retrieving incident details…</p>
+        <p><strong>Surface:</strong> <span id="incident-surface"></span></p>
+        <p><strong>Status:</strong> <span id="incident-status"></span></p>
+        <p><a class="outline-button" href="security-incidents.html">Return to incident log</a></p>
+    </section>
+</main>
+<script>
+(async () => {
+    const key = new URLSearchParams(location.search).get("incident");
+    try {
+        const response = await fetch(`https://security-api.whisterbrowser.com/api/incidents?q=${encodeURIComponent(key || "")}`, {credentials: "include"});
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Sign in through Cloudflare Access to view this incident.");
+        const incident = (result.incidents || []).find(item => item.slug === key);
+        if (!incident) throw new Error("Incident record not found.");
+        document.getElementById("incident-title").textContent = incident.title;
+        document.getElementById("incident-meta").textContent = `${incident.severity} severity · ${incident.date}`;
+        document.getElementById("incident-summary").textContent = incident.summary;
+        document.getElementById("incident-surface").textContent = incident.surface;
+        document.getElementById("incident-status").textContent = incident.status;
+    } catch (error) {
+        document.getElementById("incident-title").textContent = "Incident unavailable";
+        document.getElementById("incident-summary").textContent = error.message;
+    }
+})();
+</script>
+</body>
+</html>
