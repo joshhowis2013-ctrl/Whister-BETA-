@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Start a new Whister community thread.">
+    <title>New thread · Whister Community</title>
+    <link rel="icon" type="image/png" href="whister-logo.png">
+    <link rel="stylesheet" href="whister.css?v=3">
+    <link rel="stylesheet" href="forum.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-left">
+            <div class="logo"><a href="index.html" aria-label="Whister home"><img src="whister-logo.png" width="30" height="30" alt="">Whister</a></div>
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="community.html" class="active">Community</a>
+                <a href="security.html">Security</a>
+            </nav>
+        </div>
+    </header>
+    <main class="forum-shell">
+        <h1>New thread</h1>
+        <div id="forum-preview-signin" hidden></div>
+        <div id="forum-new-status"></div>
+        <form class="forum-form" id="forum-new-form">
+            <label>Category<select id="forum-category" name="category" required></select></label>
+            <label>Title<input name="title" required maxlength="140"></label>
+            <label>Post<textarea name="body" rows="8" required></textarea></label>
+            <button class="forum-button primary" type="submit">Publish</button>
+        </form>
+    </main>
+    <script src="forum-config.js"></script>
+    <script src="forum.js"></script>
+    <script src="site-nav.js"></script>
+</body>
+</html>

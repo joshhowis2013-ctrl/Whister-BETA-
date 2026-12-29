@@ -1,0 +1,17 @@
+name: Question
+description: Ask a question about using or building Whister.
+title: "[Question]: "
+labels: []
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What are you trying to do, and what happened?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Whister version
+      description: Optional. Example: 160.0.8171.2

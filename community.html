@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Whister community forum, guidelines, and GitHub Discussions.">
+    <title>Community · Whister</title>
+    <link rel="icon" type="image/png" href="whister-logo.png">
+    <link rel="stylesheet" href="whister.css?v=3">
+    <link rel="stylesheet" href="forum.css">
+    <link rel="stylesheet" href="discussions.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-left">
+            <div class="logo"><a href="index.html" aria-label="Whister home"><img src="whister-logo.png" width="30" height="30" alt="">Whister</a></div>
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="blog/index.html">Blog</a>
+                <a href="community.html" class="active">Community</a>
+                <a href="security.html">Security</a>
+                <a href="discussions.html">Discussions</a>
+            </nav>
+        </div>
+    </header>
+    <main class="forum-shell">
+        <section class="forum-hero">
+            <h1>Community</h1>
+            <p>Ask questions, share fixes, and follow what other Whister users are trying.</p>
+        </section>
+        <div class="forum-actions">
+            <a class="primary" href="forum-new.html">New thread</a>
+            <a href="https://github.com/joshhowis2013-ctrl/Whister-BETA-/discussions">Discuss on GitHub</a>
+            <a href="community-guidelines.html">Guidelines</a>
+            <a href="forum-mod.html">Mod queue</a>
+        </div>
+        <div id="forum-preview-signin" hidden></div>
+        <div class="forum-grid">
+            <aside class="forum-card">
+                <h2>Categories</h2>
+                <div id="forum-categories">Loading categories…</div>
+            </aside>
+            <section class="forum-card">
+                <h2>Latest threads</h2>
+                <div id="forum-threads">Loading threads…</div>
+            </section>
+        </div>
+    </main>
+    <aside class="discussions-banner">
+        <h2>Still not what you're looking for?</h2>
+        <p>Ask, suggest an idea, or show off on GitHub Discussions.</p>
+        <a href="discussions.html">Open Discussions</a>
+    </aside>
+    <script src="forum-config.js"></script>
+    <script src="forum.js"></script>
+    <script src="site-nav.js"></script>
+</body>
+</html>
