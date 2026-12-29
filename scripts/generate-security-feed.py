@@ -4,12 +4,16 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import urllib.request
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from email.utils import format_datetime
 from pathlib import Path
 from xml.sax.saxutils import escape
+
+XML_FORBIDDEN = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
 API = "https://security-api.whisterbrowser.com/public/incidents"
 SITE = "https://whisterbeta.whisterbrowser.com"
@@ -41,19 +45,25 @@ def fetch_incidents() -> list[dict]:
         )
         with urllib.request.urlopen(request, timeout=30) as response:
             payload = json.loads(response.read().decode("utf-8"))
-    incidents = payload.get("incidents") or []
-    if not isinstance(incidents, list):
-        raise SystemExit("Incident API did not return a list.")
-    return incidents
+    if not isinstance(payload, dict) or not isinstance(payload.get("incidents"), list):
+        raise SystemExit("Incident API did not return an incidents list.")
+    return payload["incidents"]
+
+
+def clean_text(value: object) -> str:
+    text = str(value or "")
+    if XML_FORBIDDEN.search(text):
+        raise SystemExit("Incident text contains characters that are not allowed in XML.")
+    return text
 
 
 def item_xml(incident: dict) -> str:
-    slug = str(incident.get("slug") or "")
+    slug = clean_text(incident.get("slug") or "")
     link = f"{SITE}/security-incident.html?incident={slug}"
-    title = str(incident.get("title") or "Untitled incident")
-    severity = str(incident.get("severity") or "")
-    status = str(incident.get("status") or "")
-    summary = str(incident.get("summary") or "")
+    title = clean_text(incident.get("title") or "Untitled incident")
+    severity = clean_text(incident.get("severity") or "")
+    status = clean_text(incident.get("status") or "")
+    summary = clean_text(incident.get("summary") or "")
     description = f"Severity: {severity}. Status: {status}. {summary}".strip()
     published = incident.get("created_at") or incident.get("date")
     return "\n".join(
@@ -74,6 +84,13 @@ def main() -> None:
     incidents = fetch_incidents()
     items = "\n".join(item_xml(incident) for incident in incidents)
     built = format_datetime(datetime.now(timezone.utc))
+    if OUTPUT.exists():
+        previous = OUTPUT.read_text(encoding="utf-8")
+        previous_items = re.findall(r"<item>.*?</item>", previous, flags=re.S)
+        current_items = re.findall(r"<item>.*?</item>", items, flags=re.S)
+        match = re.search(r"<lastBuildDate>(.*?)</lastBuildDate>", previous)
+        if match and previous_items == current_items:
+            built = match.group(1)
     xml = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<rss version="2.0">\n'
@@ -87,6 +104,7 @@ def main() -> None:
         "  </channel>\n"
         "</rss>\n"
     )
+    ET.fromstring(xml)
     OUTPUT.write_text(xml, encoding="utf-8")
     print(f"Wrote {len(incidents)} incidents to {OUTPUT}")
 

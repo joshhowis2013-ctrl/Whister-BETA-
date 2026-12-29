@@ -139,7 +139,7 @@ function renderTimeline(incident) {
     events.push({
         when: timelineStamp(incident, false),
         title: "Reported",
-        detail: `Incident opened with ${incident.severity || "unknown"} severity.`,
+        detail: "The incident was added to the public register.",
     });
     const created = String(incident.created_at || "");
     const updated = String(incident.updated_at || "");
@@ -147,20 +147,20 @@ function renderTimeline(incident) {
         events.push({
             when: updated,
             title: "Record updated",
-            detail: `Latest public status is ${incident.status || "unknown"}. Current severity is ${incident.severity || "unknown"}.`,
+            detail: `Latest public record update. Current status is ${incident.status || "unknown"}. Current severity is ${incident.severity || "unknown"}.`,
         });
     }
     if (incident.status === "Resolved") {
         events.push({
             when: timelineStamp(incident, true),
             title: "Resolved",
-            detail: "The incident record is marked resolved.",
+            detail: "The incident record is currently marked resolved. The public record does not include a separate resolution time.",
         });
     } else if (incident.status === "Partially resolved") {
         events.push({
             when: timelineStamp(incident, true),
             title: "Partially resolved",
-            detail: "The incident record is marked partially resolved.",
+            detail: "The incident record is currently marked partially resolved. The public record does not include a separate status-change time.",
         });
     }
     events.forEach((event) => {

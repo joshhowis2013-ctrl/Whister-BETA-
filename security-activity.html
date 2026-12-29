@@ -105,9 +105,15 @@ function addItem(list, when, title, detail, href) {
 }
 
 async function readJson(url) {
-    const response = await fetch(url, { headers: { Accept: "application/json" } });
-    if (!response.ok) throw new Error("Request failed");
-    return response.json();
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 8000);
+    try {
+        const response = await fetch(url, { headers: { Accept: "application/json" }, signal: controller.signal });
+        if (!response.ok) throw new Error("Request failed");
+        return await response.json();
+    } finally {
+        window.clearTimeout(timer);
+    }
 }
 
 async function loadActivity() {
@@ -115,7 +121,7 @@ async function loadActivity() {
     const list = document.getElementById("activity-list");
     let incidents = FALLBACK_INCIDENTS;
     let incidentLive = false;
-    let pullsLive = false;
+    const pullsLive = {};
     let rulesLive = false;
     const merged = new Map();
 
@@ -133,8 +139,10 @@ async function loadActivity() {
             pulls.filter((pull) => pull.merged_at).forEach((pull) => {
                 merged.set(`${repo}#${pull.number}`, pull);
             });
-            pullsLive = true;
-        } catch {}
+            pullsLive[repo] = true;
+        } catch {
+            pullsLive[repo] = false;
+        }
     }
 
     let rulesets = FALLBACK_RULESETS;
@@ -150,21 +158,19 @@ async function loadActivity() {
                 enforcement: row.enforcement,
             }));
         }
-        if (liveRules.length) {
-            rulesets = liveRules;
-            rulesLive = true;
-        }
+        rulesets = liveRules;
+        rulesLive = true;
     } catch {}
 
     const openCount = incidents.filter((incident) => incident.status === "Open").length;
     const partialCount = incidents.filter((incident) => incident.status === "Partially resolved").length;
     const resolvedCount = incidents.filter((incident) => incident.status === "Resolved").length;
-    const mergedFixes = FEATURED.filter((item) => !pullsLive || merged.has(`${item.repo}#${item.number}`)).length;
+    const mergedFixes = FEATURED.filter((item) => !pullsLive[item.repo] || merged.has(`${item.repo}#${item.number}`)).length;
     document.getElementById("activity-open").textContent = String(openCount);
     document.getElementById("activity-partial").textContent = `${partialCount} partially resolved`;
     document.getElementById("activity-resolved").textContent = String(resolvedCount);
     document.getElementById("activity-fixes").textContent = String(mergedFixes);
-    document.getElementById("activity-rulesets").textContent = String(rulesets.length);
+    document.getElementById("activity-rulesets").textContent = String(rulesets.filter((ruleset) => !ruleset.enforcement || ruleset.enforcement === "active").length);
 
     const rows = [];
     FEATURED.forEach((item) => {
@@ -199,7 +205,7 @@ async function loadActivity() {
 
     const parts = [
         incidentLive ? "Incidents are live from the public register." : "Incident list is the saved fallback.",
-        pullsLive ? "Pull request titles and merge dates are live from GitHub." : "Pull request links use the saved fallback.",
+        Object.values(pullsLive).every(Boolean) ? "Pull request titles and merge dates are live from GitHub." : "Some pull request titles and dates use the saved fallback.",
         rulesLive ? "Rulesets are live from GitHub." : "Ruleset entries use the saved fallback.",
     ];
     source.textContent = parts.join(" ");

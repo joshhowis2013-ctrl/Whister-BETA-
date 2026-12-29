@@ -134,7 +134,7 @@
                         <ol class="activity-list" id="contribution-list"></ol>
                         <form id="github-username-form" class="profile-form contribution-github-form">
                             <p class="eyebrow">GitHub activity</p>
-                            <p class="settings-description">The account API does not store a GitHub username. Enter a public GitHub username to load merged pull requests, opened issues, and commits from the public GitHub API. The username stays in this browser.</p>
+                            <p class="settings-description">The account API does not store a GitHub username. Enter a public GitHub username to load that account's merged pull requests, opened issues, and commits. The username is saved in this browser and is not checked against the signed-in Whister account.</p>
                             <label>GitHub username<input id="github-username" name="githubUsername" maxlength="39" pattern="[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?" placeholder="octocat"></label>
                             <button class="outline-button" type="submit">Load GitHub activity</button>
                         </form>
@@ -236,9 +236,9 @@ const rememberWorkspace = document.getElementById("remember-workspace");
 const requestedSection = new URLSearchParams(window.location.search).get("section");
 const lastSection = window.localStorage.getItem("whister.last-account-section");
 const initialSection = requestedSection || (rememberWorkspace.checked ? lastSection : "");
-if (initialSection && initialSection !== "profile") {
-    document.querySelector(`.profile-nav-button[data-section="${initialSection}"]`)?.click();
-}
+const initialButton = [...document.querySelectorAll(".profile-nav-button")]
+    .find((button) => button.dataset.section === initialSection);
+if (initialButton && initialSection !== "profile") initialButton.click();
 
 (async () => {
     try {
@@ -337,11 +337,15 @@ function addContributionItem(when, title, detail, href) {
     item.append(time, body);
     list.append(item);
 }
+let contributionLoadId = 0;
 async function loadGithubActivity(username) {
     const rows = [];
+    let succeeded = 0;
+    let failed = 0;
     for (const repo of ["Whister-BETA-", "Whister-Browser-Patches-"]) {
         const pulls = await fetch(`https://api.github.com/search/issues?q=${encodeURIComponent(`repo:joshhowis2013-ctrl/${repo} author:${username} is:pr is:merged`)}`, { headers: { Accept: "application/vnd.github+json" } });
         if (pulls.ok) {
+            succeeded += 1;
             const payload = await pulls.json();
             (payload.items || []).forEach((item) => rows.push({
                 when: item.pull_request?.merged_at || item.closed_at || item.created_at,
@@ -350,9 +354,12 @@ async function loadGithubActivity(username) {
                 href: item.html_url,
                 kind: "github",
             }));
+        } else {
+            failed += 1;
         }
         const issues = await fetch(`https://api.github.com/repos/joshhowis2013-ctrl/${repo}/issues?creator=${encodeURIComponent(username)}&state=all&per_page=50`, { headers: { Accept: "application/vnd.github+json" } });
         if (issues.ok) {
+            succeeded += 1;
             const payload = await issues.json();
             payload.filter((item) => !item.pull_request).forEach((item) => rows.push({
                 when: item.created_at,
@@ -361,9 +368,12 @@ async function loadGithubActivity(username) {
                 href: item.html_url,
                 kind: "github",
             }));
+        } else {
+            failed += 1;
         }
         const commits = await fetch(`https://api.github.com/repos/joshhowis2013-ctrl/${repo}/commits?author=${encodeURIComponent(username)}&per_page=20`, { headers: { Accept: "application/vnd.github+json" } });
         if (commits.ok) {
+            succeeded += 1;
             const payload = await commits.json();
             payload.forEach((item) => rows.push({
                 when: item.commit?.author?.date || "",
@@ -372,9 +382,12 @@ async function loadGithubActivity(username) {
                 href: item.html_url,
                 kind: "github",
             }));
+        } else {
+            failed += 1;
         }
     }
-    return rows;
+    if (!succeeded) throw new Error("GitHub activity could not be loaded.");
+    return { rows, partial: failed > 0 };
 }
 async function readContributionResponse(path) {
     const response = await fetch(`${API}${path}?limit=50`, { credentials: "include" });
@@ -407,6 +420,7 @@ function activityDetail(item) {
     return parts.join(" · ") || activityLabel(item.action);
 }
 async function loadContributions(user) {
+    const loadId = ++contributionLoadId;
     signedInUser = user;
     const status = document.getElementById("contribution-status");
     const empty = document.getElementById("contribution-empty");
@@ -424,7 +438,7 @@ async function loadContributions(user) {
         signin.hidden = false;
         return;
     }
-    status.textContent = `Signed in as ${user.username || "Whister user"}. Only your own activity is shown.`;
+    status.textContent = `Signed in as ${user.username || "Whister user"}. Security history below is limited to this account.`;
     const rows = [];
     try {
         const [requestsPayload, commentsPayload, activityPayload] = await Promise.all([
@@ -466,6 +480,7 @@ async function loadContributions(user) {
             });
         });
     } catch (error) {
+        if (loadId !== contributionLoadId) return;
         if (error.status === 401) {
             status.textContent = "Sign in through Cloudflare Access to see your contributions.";
             signin.hidden = false;
@@ -480,13 +495,17 @@ async function loadContributions(user) {
     if (savedGithub) githubInput.value = savedGithub;
     if (savedGithub) {
         try {
-            const githubRows = await loadGithubActivity(savedGithub);
-            document.getElementById("contribution-github").textContent = String(githubRows.length);
-            rows.push(...githubRows);
+            const githubResult = await loadGithubActivity(savedGithub);
+            if (loadId !== contributionLoadId) return;
+            document.getElementById("contribution-github").textContent = String(githubResult.rows.length);
+            rows.push(...githubResult.rows);
+            status.textContent = `${status.textContent} Showing public GitHub activity for ${savedGithub}, which is not verified against this account.${githubResult.partial ? " Some GitHub requests failed." : ""}`;
         } catch {
-            status.textContent = `${status.textContent} GitHub activity could not be loaded.`;
+            if (loadId !== contributionLoadId) return;
+            status.textContent = `${status.textContent} GitHub activity for ${savedGithub} could not be loaded.`;
         }
     }
+    if (loadId !== contributionLoadId) return;
     rows.sort((a, b) => String(b.when || "").localeCompare(String(a.when || "")));
     rows.forEach((row) => addContributionItem(row.when, row.title, row.detail, row.href));
     if (!rows.length && signin.hidden && empty.hidden) {
