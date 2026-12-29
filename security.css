@@ -90,7 +90,8 @@ h2 { font-size: 19px; }
 .incident-form input, .incident-form textarea, .incident-form select { width: 100%; border: 1px solid var(--security-border); border-radius: 7px; outline: 0; padding: 10px; background: var(--security-panel-soft); color: var(--security-text); font: inherit; }
 .incident-form textarea { resize: vertical; }
 .incident-form input:focus, .incident-form textarea:focus, .incident-form select:focus { border-color: #385276; }
-.standalone-incident { max-width: 900px; margin-left: 0; }
+.standalone-incident { max-width: 900px; }
+.security-shell > .standalone-incident { margin-left: 248px; }
 .standalone-incident .dashboard-panel p { color: #aab7c9; line-height: 1.8; }
 .dashboard-columns { display: grid; grid-template-columns: 1.1fr .9fr; gap: 18px; }
 .control-list, .next-steps { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
@@ -124,6 +125,7 @@ h2 { font-size: 19px; }
     .security-nav a { padding: 8px 10px; }
     .sidebar-label, .sidebar-footer { display: none; }
     .security-main { width: 100%; margin-left: 0; padding: 28px 18px; }
+    .security-shell > .standalone-incident { margin-left: 0; }
     .security-topbar { display: block; }
     .topbar-actions { margin-top: 18px; }
     .panel-heading { align-items: flex-start; }
