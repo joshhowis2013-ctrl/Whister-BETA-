@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="security.css">
 </head>
 <body>
-<div class="security-shell">
+<div class="security-shell" id="security-dashboard">
     <aside class="security-sidebar">
         <a class="security-brand" href="index.html">
             <span class="security-brand-mark"><img src="whister-logo.png" alt=""></span>
@@ -32,11 +32,17 @@
             <div><strong>Monitoring active</strong><small>Last reviewed Dec 20, 2026</small></div>
         </div>
     </aside>
-<main class="security-main standalone-incident">
+<main class="security-main standalone-incident is-loading">
     <a class="row-link" href="security-incidents.html">← Incident log</a>
     <header class="security-topbar incident-header">
-        <div><p class="eyebrow">Generated incident record</p><h1 id="incident-title">Loading incident…</h1><p class="subtitle" id="incident-meta"></p></div>
-        <span id="incident-badge" class="status-partial"></span>
+        <div>
+            <p class="eyebrow">Generated incident record</p>
+            <div class="incident-title-row">
+                <h1 id="incident-title">Loading incident…</h1>
+                <span id="incident-badge" class="status-partial"></span>
+            </div>
+            <p class="subtitle" id="incident-meta"></p>
+        </div>
     </header>
     <section class="dashboard-panel">
         <div class="incident-detail-grid">
@@ -60,6 +66,7 @@
             <label>Surface<input name="surface" type="text" required></label>
             <label>Severity<select name="severity"><option>LOW</option><option>MEDIUM</option><option>HIGH</option><option>CRITICAL</option></select></label>
             <label>Status<select name="status"><option>Open</option><option>Partially resolved</option><option>Resolved</option></select></label>
+            <label id="retain-field" class="retain-toggle" hidden><input name="retain" type="checkbox"> Retain this resolved incident beyond the 72-hour cleanup window</label>
             <button class="outline-button" type="submit">Save changes</button>
         </form>
     </section>
@@ -75,14 +82,36 @@
 </div>
 <script>
 const API = "https://security-api.whisterbrowser.com";
+const PUBLIC_API = `${API}/public`;
 const key = new URLSearchParams(location.search).get("incident");
 let currentIncident;
+const blockLoadingStartedAt = performance.now();
+let blockLoadingFinished = false;
 
 function text(value) { return value == null ? "" : String(value); }
-function statusLabel(status) { return status === "Resolved" ? "Fixed" : status; }
+async function finishBlockLoading() {
+    if (blockLoadingFinished) return;
+    const remaining = Math.max(0, 850 - (performance.now() - blockLoadingStartedAt));
+    if (remaining) await new Promise((resolve) => setTimeout(resolve, remaining));
+    blockLoadingFinished = true;
+    document.querySelector(".standalone-incident").classList.remove("is-loading");
+}
+setTimeout(() => {
+    blockLoadingFinished = true;
+    document.querySelector(".standalone-incident").classList.remove("is-loading");
+}, 2500);
+function statusLabel(status) { return status || ""; }
 function setValue(name, value) {
     const field = document.querySelector(`[name="${name}"]`);
-    if (field) field.value = value;
+    if (field) {
+        if (field.type === "checkbox") field.checked = Boolean(Number(value) || value === true);
+        else field.value = value;
+    }
+}
+function updateRetainVisibility() {
+    const status = document.querySelector('[name="status"]');
+    const field = document.getElementById("retain-field");
+    if (field) field.hidden = status?.value !== "Resolved";
 }
 function renderComments(comments) {
     const target = document.getElementById("incident-comments");
@@ -94,45 +123,83 @@ function renderComments(comments) {
     comments.forEach((comment) => {
         const article = document.createElement("article");
         article.className = "incident-comment";
+        const header = document.createElement("div");
+        header.className = "comment-author";
+        const avatar = document.createElement(comment.avatar_url ? "img" : "span");
+        avatar.className = "comment-avatar";
+        const username = comment.username || "Whister user";
+        if (comment.avatar_url) {
+            avatar.src = comment.avatar_url;
+            avatar.alt = `${username} profile picture`;
+            avatar.loading = "lazy";
+            avatar.referrerPolicy = "no-referrer";
+        } else {
+            avatar.textContent = username.slice(0, 1).toUpperCase();
+        }
         const meta = document.createElement("small");
-        meta.textContent = `${comment.author_email} · ${new Date(comment.created_at).toLocaleString()}`;
+        meta.textContent = `${username} · ${new Date(comment.created_at).toLocaleString()}`;
         const body = document.createElement("p");
         body.textContent = comment.body;
-        article.append(meta, body);
+        header.append(avatar, meta);
+        article.append(header, body);
         target.append(article);
     });
 }
 async function loadIncident() {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3000);
     try {
-        const response = await fetch(`${API}/api/incidents/${encodeURIComponent(key || "")}`, {credentials: "include"});
+        const response = await fetch(`${PUBLIC_API}/incidents/${encodeURIComponent(key || "")}`, {
+            credentials: "include",
+            signal: controller.signal
+        });
         const contentType = response.headers.get("content-type") || "";
         if (!contentType.includes("application/json")) {
             const auth = document.getElementById("incident-auth");
             auth.hidden = false;
-            auth.innerHTML = 'Your session has expired. <a href="security-login.html">Sign in again</a>.';
+            auth.innerHTML = 'Your session has expired. <a href="security-signin.html">Sign in again</a>.';
             throw new Error("Authentication required.");
         }
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Unable to load this incident.");
         currentIncident = result.incident;
+        const incidentPage = document.querySelector(".standalone-incident");
+        incidentPage.dataset.severity = currentIncident.severity;
+        incidentPage.dataset.status = currentIncident.status;
         document.getElementById("incident-title").textContent = currentIncident.title;
         document.getElementById("incident-meta").textContent = `${currentIncident.severity} severity · ${currentIncident.date}`;
         document.getElementById("incident-summary").textContent = currentIncident.summary;
         document.getElementById("incident-surface").textContent = currentIncident.surface;
         document.getElementById("incident-status").textContent = statusLabel(currentIncident.status);
-        document.getElementById("incident-badge").textContent = statusLabel(currentIncident.status);
+        const badge = document.getElementById("incident-badge");
+        badge.className = currentIncident.status === "Resolved"
+            ? "status-resolved"
+            : currentIncident.status === "Partially resolved" ? "status-partial" : "status-open";
+        badge.textContent = statusLabel(currentIncident.status);
         renderComments(result.comments || []);
-        const me = await fetch(`${API}/api/me`, {credentials: "include"});
-        const meType = me.headers.get("content-type") || "";
-        if (me.ok && meType.includes("application/json") && (await me.json()).user.role === "admin") {
-            document.getElementById("admin-editor").hidden = false;
-            ["date", "title", "summary", "surface", "severity", "status"].forEach((field) => setValue(field, currentIncident[field]));
+        const me = await Promise.race([
+            fetch(`${API}/api/me`, {credentials: "include"}),
+            new Promise((resolve) => setTimeout(() => resolve(null), 1500))
+        ]);
+        if (me) {
+            const meType = me.headers.get("content-type") || "";
+            if (me.ok && meType.includes("application/json") && (await me.json()).user.role === "admin") {
+                document.getElementById("admin-editor").hidden = false;
+                ["date", "title", "summary", "surface", "severity", "status", "retain"].forEach((field) => setValue(field, currentIncident[field]));
+                updateRetainVisibility();
+            }
         }
+        await finishBlockLoading();
         return result;
     } catch (error) {
+        await finishBlockLoading();
         document.getElementById("incident-title").textContent = "Incident unavailable";
-        document.getElementById("incident-summary").textContent = error.message;
+        document.getElementById("incident-summary").textContent = error.name === "AbortError"
+            ? "The security API took too long to respond. Sign in again and retry."
+            : error.message;
         return null;
+    } finally {
+        clearTimeout(timeout);
     }
 }
 document.getElementById("incident-edit-form").addEventListener("submit", async (event) => {
@@ -143,7 +210,10 @@ document.getElementById("incident-edit-form").addEventListener("submit", async (
         const response = await fetch(`${API}/api/incidents/${encodeURIComponent(key)}`, {
             method: "PATCH", credentials: "include",
             headers: {"Content-Type": "application/json"},
-            body: JSON.stringify(Object.fromEntries(new FormData(event.currentTarget).entries()))
+            body: JSON.stringify({
+                ...Object.fromEntries(new FormData(event.currentTarget).entries()),
+                retain: event.currentTarget.elements.retain.checked
+            })
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Could not save incident.");
@@ -152,6 +222,7 @@ document.getElementById("incident-edit-form").addEventListener("submit", async (
     } catch (error) { window.alert(error.message); }
     button.disabled = false;
 });
+document.querySelector('[name="status"]').addEventListener("change", updateRetainVisibility);
 document.getElementById("comment-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const button = event.currentTarget.querySelector("button");

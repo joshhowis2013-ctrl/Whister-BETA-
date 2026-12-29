@@ -1,41 +1,302 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Whister Security Account</title><link rel="icon" href="whister-logo.png"><link rel="stylesheet" href="security.css"></head>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whister Security Account</title>
+    <link rel="icon" href="whister-logo.png">
+    <link rel="stylesheet" href="security.css">
+</head>
 <body>
-<main class="account-page">
-    <a class="row-link account-back" href="security.html">← Security dashboard</a>
-    <section class="account-card">
-        <div class="account-card-header">
-            <div class="account-mark"><img src="whister-logo.png" alt=""></div>
-            <div>
-                <p class="eyebrow">Whister Security</p>
-                <h1>Your security account</h1>
-                <p class="subtitle">Your identity is protected by Cloudflare Access.</p>
+<div class="security-shell">
+    <aside class="security-sidebar">
+        <a class="security-brand" href="index.html">
+            <span class="security-brand-mark"><img src="whister-logo.png" alt=""></span>
+            <span><strong>WHISTER</strong><small>Security center</small></span>
+        </a>
+        <div class="sidebar-label">Workspace</div>
+        <nav class="security-nav" aria-label="Security dashboard">
+            <a class="active" href="account.html"><span>◎</span>Your account</a>
+            <a href="security.html"><span>▦</span>Overview</a>
+            <a href="security-analytics.html"><span>◒</span>Analytics</a>
+            <a href="security-incidents.html"><span>!</span>Incident log</a>
+            <a href="security-controls.html"><span>✓</span>Update controls</a>
+            <a href="security-next-steps.html"><span>→</span>Next steps</a>
+        </nav>
+        <div class="sidebar-label">Whister</div>
+        <nav class="security-nav">
+            <a href="index.html"><span>⌂</span>Back to website</a>
+            <a href="blog/index.html"><span>◫</span>Read the blog</a>
+        </nav>
+        <div class="sidebar-footer">
+            <span class="status-dot"></span>
+            <div><strong>Monitoring active</strong><small>Last reviewed Dec 21, 2026</small></div>
+        </div>
+    </aside>
+    <main class="account-page">
+        <a class="row-link account-back" href="security.html">← Security dashboard</a>
+        <section class="account-card">
+            <div class="account-card-header">
+                <div class="account-mark"><img src="whister-logo.png" alt=""></div>
+                <div>
+                    <p class="eyebrow">Whister Security</p>
+                    <h1>Your security account</h1>
+                    <p class="subtitle">Your identity is protected by Cloudflare Access.</p>
+                </div>
+                <a class="outline-button" href="https://security-api.whisterbrowser.com/cdn-cgi/access/logout">Sign out</a>
             </div>
-            <a class="outline-button" href="https://security-api.whisterbrowser.com/cdn-cgi/access/logout">Sign out</a>
-        </div>
-        <div class="account-identity">
-            <p class="eyebrow">Signed-in identity</p>
-            <h2 id="account-email">Retrieving account…</h2>
-            <p id="account-role" class="account-role"></p>
-            <p id="account-error" class="status-partial"></p>
-        </div>
-        <a class="account-action" href="security-incidents.html">Submit or review security reports <span>→</span></a>
-    </section>
-</main>
+            <div class="profile-layout">
+                <aside class="profile-sidebar" id="profile-sidebar" aria-label="Account sections">
+                    <div class="profile-sidebar-header">
+                        <p class="eyebrow profile-sidebar-label">Account</p>
+                        <button class="profile-sidebar-toggle" id="profile-sidebar-toggle" type="button" aria-expanded="true" aria-controls="profile-sidebar" aria-label="Collapse account sections">Collapse</button>
+                    </div>
+                    <button class="profile-nav-button active" type="button" data-section="profile" aria-label="Profile details"><span aria-hidden="true">◉</span><b>Profile details</b></button>
+                    <button class="profile-nav-button" type="button" data-section="appearance" aria-label="Appearance"><span aria-hidden="true">✦</span><b>Appearance</b></button>
+                    <button class="profile-nav-button" type="button" data-section="privacy" aria-label="Privacy and data"><span aria-hidden="true">◌</span><b>Privacy and data</b></button>
+                    <button class="profile-nav-button" type="button" data-section="security" aria-label="Security"><span aria-hidden="true">◇</span><b>Security</b></button>
+                    <button class="profile-nav-button" type="button" data-section="notifications" aria-label="Notifications"><span aria-hidden="true">●</span><b>Notifications</b></button>
+                    <button class="profile-nav-button" type="button" data-section="sessions" aria-label="Sessions"><span aria-hidden="true">↗</span><b>Sessions</b></button>
+                </aside>
+                <div class="profile-content">
+                    <div class="account-panel-loader" id="account-panel-loader" role="status" aria-live="polite" hidden>
+                        <span class="panel-spinner" aria-hidden="true"></span>
+                        <span>Loading workspace</span>
+                    </div>
+                    <div class="account-panel active" id="profile-panel" data-panel="profile">
+                        <div class="account-identity" id="profile">
+                            <p class="eyebrow">Signed-in identity</p>
+                            <h2 id="account-username">Retrieving profile…</h2>
+                            <p id="account-role" class="account-role"></p>
+                            <p id="account-error" class="status-partial" role="alert" hidden></p>
+                        </div>
+                        <form id="profile-form" class="profile-form">
+                            <p class="eyebrow">Public profile</p>
+                            <label>Username<input name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required></label>
+                            <div class="avatar-upload">
+                                <div class="profile-preview"><span id="profile-avatar">W</span><div><strong>Profile picture</strong><small>JPG, PNG, WebP, or GIF up to 5 MB.</small></div></div>
+                                <label class="upload-button">Choose image<input id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+                            </div>
+                            <label>Or use an image URL<input name="avatarUrl" type="url" placeholder="https://example.com/avatar.png"></label>
+                            <button class="outline-button" type="submit">Save profile</button>
+                        </form>
+                    </div>
+                    <section class="account-panel account-settings-panel" id="privacy" data-panel="privacy">
+                        <p class="eyebrow">Privacy and data</p>
+                        <p class="settings-description">Optional collection stays off until you turn it on. Your email, browsing history, page contents, and URLs are never included.</p>
+                        <label class="setting-row">
+                            <span class="setting-copy">
+                                <strong>Share minimal diagnostics with Whister</strong>
+                                <small>Off by default. If you opt in, the security center may send only the app version, platform, and an error category when a security page fails to load. Nothing is collected or sent while this stays off. This choice is saved in this browser.</small>
+                            </span>
+                            <input id="minimal-diagnostics" type="checkbox">
+                            <span class="setting-switch" aria-hidden="true"><span></span></span>
+                        </label>
+                        <label class="setting-row"><span class="setting-copy"><strong>Personalized security tips</strong><small>Show helpful recommendations based on your account settings. No browsing activity is used.</small></span><input id="personalized-tips" type="checkbox" checked><span class="setting-switch" aria-hidden="true"><span></span></span></label>
+                    </section>
+                    <section class="account-panel account-settings-panel" id="appearance-panel" data-panel="appearance">
+                        <p class="eyebrow">Appearance</p>
+                        <p class="settings-description">Make the security workspace feel comfortable on this device. These preferences stay local.</p>
+                        <label class="setting-row"><span class="setting-copy"><strong>Interface density</strong><small>Choose how much space appears between controls and cards.</small></span><select id="interface-density" class="setting-select"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
+                        <label class="setting-row"><span class="setting-copy"><strong>Reduce motion</strong><small>Use shorter transitions and fewer animated effects.</small></span><input id="reduce-motion" type="checkbox"><span class="setting-switch" aria-hidden="true"><span></span></span></label>
+                        <label class="setting-row"><span class="setting-copy"><strong>Remember this workspace</strong><small>Restore the last open section when you return to your account.</small></span><input id="remember-workspace" type="checkbox" checked><span class="setting-switch" aria-hidden="true"><span></span></span></label>
+                    </section>
+                    <section class="account-panel account-settings-panel" id="security" data-panel="security">
+                        <p class="eyebrow">Security</p>
+                        <p class="settings-description">Your account is protected by Cloudflare Access and changes are audited.</p>
+                        <label class="setting-row"><span class="setting-copy"><strong>Confirm sensitive changes</strong><small>Ask for a fresh Access session before profile or security changes.</small></span><input id="confirm-sensitive-changes" type="checkbox" checked><span class="setting-switch" aria-hidden="true"><span></span></span></label>
+                        <label class="setting-row"><span class="setting-copy"><strong>Show protection status</strong><small>Keep the protected-session indicator visible in the workspace.</small></span><input id="show-protection-status" type="checkbox" checked><span class="setting-switch" aria-hidden="true"><span></span></span></label>
+                    </section>
+                    <section class="account-panel account-settings-panel" id="notifications" data-panel="notifications">
+                        <p class="eyebrow">Notifications</p>
+                        <label class="setting-row"><span class="setting-copy"><strong>Security incident updates</strong><small>Receive important status changes for active incidents.</small></span><input id="incident-notifications" type="checkbox" checked><span class="setting-switch" aria-hidden="true"><span></span></span></label>
+                        <label class="setting-row"><span class="setting-copy"><strong>Release-gate changes</strong><small>Notify me when automatic delivery status changes.</small></span><input id="release-notifications" type="checkbox" checked><span class="setting-switch" aria-hidden="true"><span></span></span></label>
+                    </section>
+                    <section class="account-panel account-settings-panel" id="sessions" data-panel="sessions">
+                        <p class="eyebrow">Sessions</p>
+                        <div class="session-row"><span class="status-dot"></span><span><strong>Current browser session</strong><small>Protected by Cloudflare Access</small></span><b>ACTIVE</b></div>
+                        <a class="outline-button" href="https://security-api.whisterbrowser.com/cdn-cgi/access/logout">Sign out of this session</a>
+                    </section>
+                </div>
+            </div>
+            <a class="account-action" href="security-incidents.html">Submit or review security reports <span>→</span></a>
+        </section>
+    </main>
+</div>
 <script>
+const API = "https://security-api.whisterbrowser.com";
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+const allowedAvatarTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+const SIDEBAR_KEY = "whister.account-sidebar-collapsed";
+const errorNode = document.getElementById("account-error");
+
+function showAccountError(message) {
+    errorNode.textContent = message;
+    errorNode.hidden = !message;
+}
+
+async function readApiResponse(response, fallback) {
+    const contentType = response.headers.get("content-type") || "";
+    if (!contentType.includes("application/json")) {
+        throw new Error(fallback);
+    }
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || fallback);
+    return result;
+}
+
+const profileSidebar = document.getElementById("profile-sidebar");
+const profileSidebarToggle = document.getElementById("profile-sidebar-toggle");
+const profileLayout = document.querySelector(".profile-layout");
+
+function setProfileSidebarCollapsed(collapsed) {
+    profileLayout.classList.toggle("profile-sidebar-collapsed", collapsed);
+    profileSidebar.classList.toggle("is-collapsed", collapsed);
+    profileSidebarToggle.setAttribute("aria-expanded", String(!collapsed));
+    profileSidebarToggle.textContent = collapsed ? "Expand" : "Collapse";
+    profileSidebarToggle.setAttribute("aria-label", collapsed ? "Expand account sections" : "Collapse account sections");
+    window.localStorage.setItem(SIDEBAR_KEY, String(collapsed));
+}
+
+setProfileSidebarCollapsed(window.localStorage.getItem(SIDEBAR_KEY) === "true");
+profileSidebarToggle.addEventListener("click", () => {
+    setProfileSidebarCollapsed(!profileLayout.classList.contains("profile-sidebar-collapsed"));
+});
+profileSidebarToggle.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && profileLayout.classList.contains("profile-sidebar-collapsed") === false) {
+        setProfileSidebarCollapsed(true);
+    }
+});
+
+document.querySelectorAll(".profile-nav-button").forEach((button) => {
+    button.addEventListener("click", () => {
+        document.querySelectorAll(".profile-nav-button").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        const section = button.dataset.section;
+        const panel = document.querySelector(`[data-panel="${section}"]`) ||
+            document.querySelector('[data-panel="profile"]');
+        const loader = document.getElementById("account-panel-loader");
+        loader.hidden = false;
+        profileLayout.setAttribute("aria-busy", "true");
+        window.setTimeout(() => {
+            document.querySelectorAll(".account-panel").forEach((item) => item.classList.toggle("active", item === panel));
+            loader.hidden = true;
+            profileLayout.removeAttribute("aria-busy");
+            panel?.scrollIntoView({behavior: "smooth", block: "nearest"});
+            if (document.getElementById("remember-workspace")?.checked) {
+                window.localStorage.setItem("whister.last-account-section", section);
+            }
+        }, 260);
+    });
+});
+
+["minimal-diagnostics", "personalized-tips", "reduce-motion", "remember-workspace", "confirm-sensitive-changes", "show-protection-status", "incident-notifications", "release-notifications"].forEach((id) => {
+    const setting = document.getElementById(id);
+    if (!setting) return;
+    const saved = window.localStorage.getItem(`whister.${id}`);
+    if (saved !== null) setting.checked = saved === "true";
+    setting.addEventListener("change", () => window.localStorage.setItem(`whister.${id}`, String(setting.checked)));
+});
+const reduceMotion = document.getElementById("reduce-motion");
+document.documentElement.dataset.reduceMotion = String(reduceMotion.checked);
+reduceMotion.addEventListener("change", () => {
+    document.documentElement.dataset.reduceMotion = String(reduceMotion.checked);
+});
+const density = document.getElementById("interface-density");
+const savedDensity = window.localStorage.getItem("whister.interface-density");
+if (savedDensity) density.value = savedDensity;
+density.addEventListener("change", () => {
+    window.localStorage.setItem("whister.interface-density", density.value);
+    document.documentElement.dataset.density = density.value;
+});
+document.documentElement.dataset.density = density.value;
+const rememberWorkspace = document.getElementById("remember-workspace");
+const lastSection = window.localStorage.getItem("whister.last-account-section");
+if (rememberWorkspace.checked && lastSection && lastSection !== "profile") {
+    document.querySelector(`.profile-nav-button[data-section="${lastSection}"]`)?.click();
+}
+
 (async () => {
     try {
-        const response = await fetch("https://security-api.whisterbrowser.com/api/me", {credentials: "include"});
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "Sign in through Cloudflare Access to continue.");
-        document.getElementById("account-email").textContent = result.user.email;
-        document.getElementById("account-role").textContent = `Role: ${result.user.role}`;
+        const response = await fetch(`${API}/api/me`, {credentials: "include"});
+        const result = await readApiResponse(response, "Sign in through Cloudflare Access to continue.");
+        const user = result.user || {};
+        document.querySelector('[name="username"]').value = user.username || "Whister user";
+        document.querySelector('[name="avatarUrl"]').value = user.avatar_url || "";
+        document.getElementById("account-username").textContent = user.username || "Whister user";
+        document.getElementById("account-role").textContent = `Role: ${user.role || "member"}`;
+        renderAvatar(user);
+        document.getElementById("avatar-file").addEventListener("change", async (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (!allowedAvatarTypes.has(file.type)) {
+                showAccountError("Choose a JPG, PNG, WebP, or GIF image.");
+                event.target.value = "";
+                return;
+            }
+            if (file.size > MAX_AVATAR_BYTES) {
+                showAccountError("Profile images must be 5 MB or smaller.");
+                event.target.value = "";
+                return;
+            }
+            showAccountError("");
+            try {
+                const body = new FormData();
+                body.append("avatar", file);
+                const upload = await fetch(`${API}/api/me/avatar`, {method: "POST", credentials: "include", body});
+                const uploaded = await readApiResponse(upload, "Could not upload profile picture.");
+                document.querySelector('[name="avatarUrl"]').value = uploaded.avatar_url;
+                renderAvatar({username: document.querySelector('[name="username"]').value, avatar_url: uploaded.avatar_url});
+            } catch (error) {
+                showAccountError(error.message);
+            }
+        });
+        document.getElementById("profile-form").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const button = form.querySelector("button");
+            button.disabled = true;
+            button.textContent = "Saving...";
+            showAccountError("");
+            try {
+                const save = await fetch(`${API}/api/me`, {
+                    method: "PATCH", credentials: "include",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify(Object.fromEntries(new FormData(form).entries()))
+                });
+                const saved = await readApiResponse(save, "Could not save profile.");
+                document.getElementById("account-username").textContent = saved.user.username || "Whister user";
+                document.getElementById("account-role").textContent = `Role: ${saved.user.role || "member"}`;
+                renderAvatar(saved.user);
+                button.textContent = "Saved";
+                window.setTimeout(() => { button.textContent = "Save profile"; }, 1400);
+            } catch (error) {
+                showAccountError(error.message);
+                button.textContent = "Save profile";
+            } finally {
+                button.disabled = false;
+            }
+        });
     } catch (error) {
-        document.getElementById("account-email").textContent = "Authentication required";
-        document.getElementById("account-error").textContent = error.message;
+        document.getElementById("account-username").textContent = "Authentication required";
+        showAccountError(error instanceof TypeError
+            ? "The security service could not be reached. Sign in through Cloudflare Access and try again."
+            : error.message);
     }
 })();
+function renderAvatar(user) {
+    const target = document.getElementById("profile-avatar");
+    target.replaceChildren();
+    if (user.avatar_url) {
+        const image = document.createElement("img");
+        image.src = user.avatar_url;
+        image.alt = `${user.username} profile picture`;
+        image.referrerPolicy = "no-referrer";
+        target.append(image);
+    } else {
+        target.textContent = (user.username || "W").slice(0, 1).toUpperCase();
+    }
+}
 </script>
 </body>
 </html>

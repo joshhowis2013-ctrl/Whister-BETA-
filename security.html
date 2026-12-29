@@ -26,6 +26,7 @@
             <nav class="security-nav" aria-label="Security dashboard">
                 <a href="account.html"><span>◎</span>Your account</a>
                 <a class="active" href="security.html"><span>▦</span>Overview</a>
+                <a href="security-analytics.html"><span>◒</span>Analytics</a>
                 <a href="security-incidents.html"><span>!</span>Incident log</a>
                 <a href="security-controls.html"><span>✓</span>Update controls</a>
                 <a href="security-next-steps.html"><span>→</span>Next steps</a>
@@ -37,7 +38,7 @@
             </nav>
             <div class="sidebar-footer">
                 <span class="status-dot"></span>
-                <div><strong>Monitoring active</strong><small>Last reviewed Dec 20, 2026</small></div>
+                <div><strong>Monitoring active</strong><small>Last reviewed Dec 21, 2026</small></div>
             </div>
         </aside>
 
@@ -50,9 +51,21 @@
                 </div>
                 <div class="topbar-actions">
                     <span class="environment-pill"><i></i> Public status</span>
-                    <a href="blog/security-incident-2026-12-20.html" class="outline-button">View report</a>
+                    <a href="blog/security-incident-update-manifest-2026-12-20.html" class="outline-button">View critical report</a>
                 </div>
             </header>
+
+            <section class="security-update-banner" aria-labelledby="security-update-title">
+                <div>
+                    <p class="eyebrow">Security Center update · December 21, 2026</p>
+                    <h2 id="security-update-title">Critical update-integrity incident remains under active response</h2>
+                    <p>Whister Security Center is staying online and will continue publishing incident status, release-trust controls, and remediation updates. Automatic updates are temporarily paused while the hardened updater completes production signing and release validation.</p>
+                </div>
+                <div class="security-update-actions">
+                    <span class="status-open">Critical · Open</span>
+                    <a class="outline-button" href="blog/security-incident-update-manifest-2026-12-20.html">Read the incident report</a>
+                </div>
+            </section>
 
             <section class="dashboard-grid" aria-label="Security overview">
                 <article class="metric-card metric-alert">
@@ -70,6 +83,22 @@
                     <strong class="green-text">Healthy</strong>
                     <span class="metric-foot">No feed compromise detected</span>
                 </article>
+            </section>
+
+            <section class="dashboard-panel severity-panel" aria-labelledby="severity-title">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">Risk distribution</p>
+                        <h2 id="severity-title">Incidents by severity</h2>
+                    </div>
+                    <span class="incident-count">Live register</span>
+                </div>
+                <div class="severity-chart" role="img" aria-label="Incident counts by severity">
+                    <div class="severity-bar-row"><span>Low</span><div class="severity-bar-track"><i id="severity-low-bar"></i></div><strong id="severity-low-count">0</strong></div>
+                    <div class="severity-bar-row"><span>Moderate</span><div class="severity-bar-track"><i id="severity-medium-bar"></i></div><strong id="severity-medium-count">0</strong></div>
+                    <div class="severity-bar-row"><span>High</span><div class="severity-bar-track"><i id="severity-high-bar"></i></div><strong id="severity-high-count">0</strong></div>
+                    <div class="severity-bar-row"><span>Critical</span><div class="severity-bar-track"><i id="severity-critical-bar"></i></div><strong id="severity-critical-count">0</strong></div>
+                </div>
             </section>
 
             <section class="dashboard-panel">

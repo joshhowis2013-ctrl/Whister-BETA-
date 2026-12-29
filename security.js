@@ -1,10 +1,33 @@
 const SECURITY_API = "https://security-api.whisterbrowser.com";
 let incidents = [];
 
+function reportOptInDiagnostic(errorCategory) {
+    if (window.localStorage.getItem("whister.minimal-diagnostics") !== "true") return;
+    const platform = /Mac/i.test(navigator.userAgent) ? "macos"
+        : /Linux/i.test(navigator.userAgent) ? "linux"
+            : /Win/i.test(navigator.userAgent) ? "windows" : "other";
+    fetch(`${SECURITY_API}/api/diagnostics`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            consent: true,
+            appVersion: "security-center-web",
+            platform,
+            errorCategory,
+        }),
+        keepalive: true,
+    }).catch(() => {});
+}
+
 function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, (character) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[character]));
+}
+
+function severityClass(severity) {
+    const key = String(severity || "").toLowerCase();
+    return ["low", "medium", "high", "critical"].includes(key) ? `severity-${key}` : "severity-high";
 }
 
 function incidentUrl(incident) {
@@ -30,6 +53,12 @@ function statusLabel(status) {
     return status === "Resolved" ? "Fixed" : status;
 }
 
+function statusClass(status) {
+    if (status === "Resolved") return "status-resolved";
+    if (status === "Partially resolved") return "status-partial";
+    return "status-open";
+}
+
 function updateIncidentMetrics() {
     const openIncidents = incidents.filter((incident) => incident.status !== "Resolved");
     const highSeverity = openIncidents.filter((incident) =>
@@ -53,6 +82,22 @@ function updateIncidentMetrics() {
             : "Live register";
     }
     if (logLink) logLink.textContent = `Open full log (${incidents.length}) →`;
+    updateSeverityChart();
+}
+
+function updateSeverityChart() {
+    const levels = {LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 0};
+    incidents.forEach((incident) => {
+        if (Object.prototype.hasOwnProperty.call(levels, incident.severity)) levels[incident.severity] += 1;
+    });
+    const maximum = Math.max(1, ...Object.values(levels));
+    Object.entries(levels).forEach(([level, count]) => {
+        const key = level.toLowerCase();
+        const bar = document.getElementById(`severity-${key}-bar`);
+        const label = document.getElementById(`severity-${key}-count`);
+        if (bar) bar.style.width = `${(count / maximum) * 100}%`;
+        if (label) label.textContent = String(count);
+    });
 }
 
 function renderIncidents(query = "") {
@@ -67,9 +112,9 @@ function renderIncidents(query = "") {
             <tr>
                 <td><time datetime="${escapeHtml(incident.date)}">${new Date(`${incident.date}T00:00:00Z`).toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric", timeZone: "UTC"})}</time></td>
                 <td><strong>${escapeHtml(incident.title)}</strong><small>${escapeHtml(incident.summary)}</small></td>
-                <td><span class="severity-high">${escapeHtml(incident.severity)}</span></td>
+                <td><span class="${severityClass(incident.severity)}">${escapeHtml(incident.severity)}</span></td>
                 <td>${escapeHtml(incident.surface).replace(" / ", "<br>")}</td>
-                <td><span class="${incident.status === "Resolved" ? "status-resolved" : "status-partial"}">${escapeHtml(statusLabel(incident.status))}</span></td>
+                <td><span class="${statusClass(incident.status)}">${escapeHtml(statusLabel(incident.status))}</span></td>
                 <td><a class="row-link" href="${incidentUrl(incident)}">Details →</a></td>
             </tr>`).join("")
         : `<tr><td colspan="6">No incidents match “${escapeHtml(query)}”.</td></tr>`;
@@ -101,7 +146,7 @@ async function loadIncidents(query) {
     const body = document.getElementById("incident-table-body");
     if (!body) return;
     try {
-        const response = await fetch(`${SECURITY_API}/api/incidents${query ? `?q=${encodeURIComponent(query)}` : ""}`, {
+        const response = await fetch(`${SECURITY_API}/public/incidents${query ? `?q=${encodeURIComponent(query)}` : ""}`, {
             credentials: "include"
         });
         if (!response.ok) throw await apiError(response, "Could not retrieve incidents.");
@@ -110,6 +155,7 @@ async function loadIncidents(query) {
         updateIncidentMetrics();
         renderIncidents(query);
     } catch (error) {
+        reportOptInDiagnostic("network");
         body.innerHTML = `<tr><td colspan="6">${escapeHtml(error.message || "Could not retrieve incidents.")}</td></tr>`;
     }
 }
@@ -142,6 +188,7 @@ async function loadRequests() {
             button.addEventListener("click", () => reviewRequest(button.dataset.id, button.dataset.action));
         });
     } catch {
+        reportOptInDiagnostic("network");
         queue.hidden = true;
     }
 }
@@ -187,6 +234,7 @@ async function createIncident(formElement) {
         submit.disabled = false;
         submit.textContent = "Submit for review →";
     } catch (error) {
+        reportOptInDiagnostic("other");
         submit.disabled = false;
         submit.textContent = "Submit for review →";
         window.alert(error.message);

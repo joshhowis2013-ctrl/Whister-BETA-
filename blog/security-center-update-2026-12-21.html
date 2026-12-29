@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Whister's December 21, 2026 update explaining why automatic updates are temporarily paused during security release validation.">
+    <meta name="theme-color" content="#071426">
+    <title>Why Whister automatic updates are paused</title>
+    <link rel="icon" type="image/png" href="../whister-logo.png">
+    <link rel="stylesheet" href="../whister.css?v=5">
+    <link rel="stylesheet" href="../ie.css?v=3">
+    <style>
+        body.security-bulletin { position: relative; overflow-x: hidden; background: #070b16; }
+        body.security-bulletin::before { content: ""; position: fixed; z-index: -2; inset: 0; background: radial-gradient(circle at 15% 15%,rgba(248,113,113,.18),transparent 28%),radial-gradient(circle at 86% 72%,rgba(59,130,246,.2),transparent 32%),linear-gradient(115deg,#070b16,#160c1d 48%,#071426); animation: bulletin-drift 16s ease-in-out infinite alternate; }
+        body.security-bulletin::after { content: ""; position: fixed; z-index: -1; inset: 0; opacity: .16; pointer-events: none; background-image: linear-gradient(rgba(147,197,253,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(147,197,253,.12) 1px,transparent 1px); background-size: 46px 46px; mask-image: linear-gradient(to bottom,black,transparent 86%); animation: grid-slide 24s linear infinite; }
+        .security-bulletin .navbar { border-bottom-color: rgba(248,113,113,.24); }
+        .security-bulletin .article-wrapper { max-width: 1040px; padding-top: 56px; }
+        .security-bulletin article { position: relative; overflow: hidden; border: 1px solid rgba(147,197,253,.35); border-radius: 22px; background: linear-gradient(145deg,rgba(20,18,37,.94),rgba(7,14,27,.97) 62%); box-shadow: 0 24px 80px rgba(0,0,0,.35),0 0 70px rgba(59,130,246,.1); }
+        .security-bulletin article::before { content: "SECURITY CENTER / PUBLIC STATUS"; display: block; padding: 14px 30px; border-bottom: 1px solid rgba(147,197,253,.22); color: #bfdbfe; font: 700 11px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing: .16em; animation: header-flicker 5s steps(1,end) infinite; }
+        .security-bulletin article::after { content: ""; position: absolute; inset: 0; height: 2px; pointer-events: none; background: linear-gradient(90deg,transparent,#60a5fa,transparent); box-shadow: 0 0 18px #60a5fa; animation: scanline 6s ease-in-out infinite; }
+        .security-bulletin article > header, .security-bulletin .article-content { padding-left: 52px; padding-right: 52px; }
+        .security-bulletin article > header { padding-top: 42px; }
+        .security-bulletin .article-content { padding-bottom: 52px; }
+        .security-bulletin .article-title { max-width: 760px; min-height: 1.96em; font-size: clamp(42px,7vw,76px); line-height: .98; letter-spacing: -.055em; }
+        .security-bulletin .hero-typing { display: inline; border-right: 4px solid #60a5fa; animation: hero-caret 1s steps(1,end) infinite; }
+        .security-bulletin .article-content { opacity: 0; animation: article-content-drop 1s cubic-bezier(.2,.8,.2,1) 2.8s both; }
+        .security-bulletin .article-meta { color: #bfdbfe; font-family: ui-monospace,SFMono-Regular,Consolas,monospace; }
+        .security-bulletin .typing-line { display: inline-flex; align-items: center; min-height: 1.4em; color: #93c5fd; font: 700 13px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing: .08em; text-transform: uppercase; }
+        .security-bulletin .typing-line::after { content: ""; width: 8px; height: 1.1em; margin-left: 5px; background: #60a5fa; animation: cursor-blink .8s steps(1,end) infinite; }
+        .security-bulletin .status-strip { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; margin: 20px 0 44px; border: 1px solid rgba(248,113,113,.26); background: rgba(248,113,113,.2); }
+        .security-bulletin .status-strip div { padding: 18px; background: rgba(11,15,24,.92); }
+        .security-bulletin .status-strip strong { display: block; color: #fca5a5; font: 700 11px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing: .1em; text-transform: uppercase; }
+        .security-bulletin .status-strip span { display: block; margin-top: 8px; color: #f8fafc; font-weight: 700; }
+        .security-bulletin .pause-notice { margin: 30px 0 42px; padding: 24px 26px; border-left: 4px solid #60a5fa; background: linear-gradient(90deg,rgba(30,64,175,.3),rgba(127,29,29,.2)); }
+        .security-bulletin .pause-notice strong { display: block; color: #dbeafe; font-size: 19px; }
+        @keyframes article-content-drop { from { opacity: 0; transform: translateY(-42px); clip-path: inset(0 0 100% 0); } to { opacity: 1; transform: none; clip-path: inset(0); } }
+        @keyframes bulletin-drift { from { transform: scale(1) translate3d(0,0,0); filter: hue-rotate(0deg); } to { transform: scale(1.08) translate3d(-2%,2%,0); filter: hue-rotate(18deg); } }
+        @keyframes grid-slide { from { background-position: 0 0,0 0; } to { background-position: 0 46px,46px 0; } }
+        @keyframes scanline { 0%,15% { top: 0; opacity: 0; } 28% { opacity: .9; } 70% { opacity: .35; } 100% { top: 100%; opacity: 0; } }
+        @keyframes header-flicker { 0%,94%,100% { opacity: 1; } 95% { opacity: .45; } 96% { opacity: 1; } }
+        @keyframes cursor-blink { 50% { opacity: 0; } }
+        @keyframes hero-caret { 50% { border-color: transparent; } }
+        @media (prefers-reduced-motion: reduce) { body.security-bulletin::before, body.security-bulletin::after, .security-bulletin article::before, .security-bulletin article::after, .security-bulletin .typing-line::after, .security-bulletin .hero-typing, .security-bulletin .article-content { animation: none; opacity: 1; transform: none; clip-path: none; } }
+        .security-bulletin .pause-notice p { margin: 8px 0 0; color: #e5e7eb; }
+        @media (max-width: 680px) { .security-bulletin article > header, .security-bulletin .article-content { padding-left: 26px; padding-right: 26px; } .security-bulletin .status-strip { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body class="security-bulletin">
+    <header class="navbar">
+        <div class="nav-left">
+            <div class="logo"><a href="../index.html" aria-label="Whister home"><img src="../whister-logo.png" width="30" height="30" alt="">Whister</a></div>
+            <nav class="nav-links" aria-label="Main navigation"><a href="index.html">Blog</a></nav>
+        </div>
+        <a class="nav-cta" href="../index.html#all-platforms">Download</a>
+    </header>
+
+    <main class="article-wrapper">
+        <a href="index.html" class="back-link">&larr; All articles</a>
+        <article>
+            <header>
+                <p class="article-meta"><time datetime="2026-12-21">December 21, 2026</time> · Whister Software</p>
+                <h1 class="article-title" aria-label="Trust first. Updates paused."><span class="hero-typing" id="hero-typing"></span></h1>
+                <p class="typing-line" id="status-typing" aria-live="polite">STATUS CHANNEL INITIALIZING</p>
+                <p style="display:inline-block;margin:0 0 28px;padding:8px 13px;border:1px solid #f87171;border-radius:999px;background:rgba(239,68,68,.14);color:#fecaca;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">Security update · Incident open</p>
+            </header>
+
+            <div class="article-content">
+                <div class="status-strip" aria-label="Current security status">
+                    <div><strong>Incident</strong><span>Open</span></div>
+                    <div><strong>Security Center</strong><span>Active</span></div>
+                    <div><strong>Automatic updates</strong><span>Paused temporarily</span></div>
+                </div>
+
+                <div class="pause-notice">
+                    <strong>Whister automatic updates are paused for a short period.</strong>
+                    <p>We are pausing automatic delivery while production signing, release validation, and the complete updater trust chain are checked. This is a precautionary control, not a shutdown of Whister or the Security Center.</p>
+                </div>
+
+                <p>Today we are publishing an operational update about the critical update-integrity incident reported on December 20. The Whister Security Center remains active, and this incident is still open while we complete production release validation.</p>
+
+                <h2>Where things stand</h2>
+                <p>The updater hardening work is implemented. Whister now requires the update manifest and downloaded installer to pass their expected signature checks in addition to the existing host, channel, version, URL, size, and SHA-256 checks. A failed check is treated as a blocked update rather than an installer launch.</p>
+                <p>This is meaningful remediation, but it is not the same as declaring the incident resolved. The corrected updater path still needs production signing validation and release verification before it can be used for a public critical update.</p>
+
+                <h2>Why the incident remains open</h2>
+                <p>Public trust depends on the complete chain: a production-trusted Windows signing certificate, the manifest key configured in the updater, a correctly signed installer, and a release that passes end-to-end verification from the public update feed. We will not substitute a local test certificate or publish an unsigned installer to close the incident.</p>
+
+                <h2>What users should do</h2>
+                <ul>
+                    <li>Expect automatic updates to remain paused temporarily.</li>
+                    <li>Continue using the official Whister website and Security Center for release notices.</li>
+                    <li>Do not install an executable copied from an unofficial mirror or unexpected message.</li>
+                    <li>Check this Security Center and the incident report for the next release-validation update.</li>
+                </ul>
+
+                <h2>What comes next</h2>
+                <ol>
+                    <li>Complete production signing access and certificate validation.</li>
+                    <li>Run clean Windows installation and updater verification checks.</li>
+                    <li>Publish the corrected package only after the trust chain passes end to end.</li>
+                    <li>Update the incident status when those checks are complete.</li>
+                </ol>
+
+                <p><strong>Current status:</strong> Critical severity, open. Remediation is implemented; production signing and release validation are outstanding.</p>
+                <p><a href="../security-update.html">Open the standalone security briefing for more technical detail &rarr;</a></p>
+                <p><a href="security-incident-update-manifest-2026-12-20.html">Read the original incident report &rarr;</a></p>
+            </div>
+        </article>
+    </main>
+
+    <footer class="wf-main-footer">
+        <div class="wf-footer-copyright" style="margin-top:0;border-top:0;padding-top:0;">
+            <p>&copy; 2026 Whister Software. All rights reserved.</p>
+            <p><a href="../index.html" style="color:var(--muted);text-decoration:none;">Back to home</a></p>
+        </div>
+    </footer>
+    <script>
+        (() => {
+            const target = document.getElementById("status-typing");
+            const hero = document.getElementById("hero-typing");
+            if (!target || !hero || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                if (hero) hero.textContent = "Trust first. Updates paused.";
+                return;
+            }
+            const heroText = "Trust first. Updates paused.";
+            let heroIndex = 0;
+            const typeHero = () => {
+                hero.textContent = heroText.slice(0, heroIndex++);
+                if (heroIndex <= heroText.length) setTimeout(typeHero, 78);
+            };
+            typeHero();
+            const messages = ["STATUS CHANNEL INITIALIZING", "RELEASE TRUST CHECK IN PROGRESS", "AUTOMATIC UPDATES PAUSED"];
+            let messageIndex = 0;
+            let characterIndex = 0;
+            let deleting = false;
+            const tick = () => {
+                const message = messages[messageIndex];
+                target.textContent = message.slice(0, characterIndex);
+                if (!deleting && characterIndex < message.length) characterIndex += 1;
+                else if (!deleting) { deleting = true; setTimeout(tick, 1800); return; }
+                else if (characterIndex > 0) characterIndex -= 1;
+                else { deleting = false; messageIndex = (messageIndex + 1) % messages.length; }
+                setTimeout(tick, deleting ? 38 : 72);
+            };
+            target.textContent = "";
+            tick();
+        })();
+    </script>
+</body>
+</html>

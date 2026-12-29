@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080b12">
+    <title>Analytics · Whister Security</title>
+    <link rel="icon" href="whister-logo.png">
+    <link rel="stylesheet" href="security.css">
+</head>
+<body>
+<div class="security-shell">
+    <aside class="security-sidebar">
+        <a class="security-brand" href="index.html"><span class="security-brand-mark"><img src="whister-logo.png" alt=""></span><span><strong>WHISTER</strong><small>Security center</small></span></a>
+        <div class="sidebar-label">Workspace</div>
+        <nav class="security-nav" aria-label="Security dashboard">
+            <a href="account.html"><span>◎</span>Your account</a>
+            <a href="security.html"><span>▦</span>Overview</a>
+            <a class="active" href="security-analytics.html"><span>◒</span>Analytics</a>
+            <a href="security-incidents.html"><span>!</span>Incident log</a>
+            <a href="security-controls.html"><span>✓</span>Update controls</a>
+            <a href="security-next-steps.html"><span>→</span>Next steps</a>
+        </nav>
+        <div class="sidebar-label">Whister</div>
+        <nav class="security-nav"><a href="index.html"><span>⌂</span>Back to website</a><a href="blog/index.html"><span>◫</span>Read the blog</a></nav>
+        <div class="sidebar-footer"><span class="status-dot"></span><div><strong>Monitoring active</strong><small>Live incident data</small></div></div>
+    </aside>
+    <main class="security-main analytics-page">
+        <header class="security-topbar">
+            <div><p class="eyebrow">Workspace / Analytics</p><h1>Incident analytics</h1><p class="subtitle">A visual view of the current security incident register.</p></div>
+            <div class="topbar-actions"><a href="security.html" class="outline-button">← Overview</a></div>
+        </header>
+        <section class="analytics-grid">
+            <article class="dashboard-panel analytics-donut-panel">
+                <div class="panel-heading"><div><p class="eyebrow">Severity mix</p><h2>Risk distribution</h2></div><span id="analytics-total" class="incident-count">Loading…</span></div>
+                <div id="severity-donut" class="severity-donut" role="img" aria-label="Incident severity distribution">
+                    <svg viewBox="0 0 42 42" aria-hidden="true">
+                        <circle class="donut-track" cx="21" cy="21" r="15.9155"></circle>
+                        <circle id="donut-low" class="donut-segment" cx="21" cy="21" r="15.9155"></circle>
+                        <circle id="donut-medium" class="donut-segment" cx="21" cy="21" r="15.9155"></circle>
+                        <circle id="donut-high" class="donut-segment" cx="21" cy="21" r="15.9155"></circle>
+                        <circle id="donut-critical" class="donut-segment" cx="21" cy="21" r="15.9155"></circle>
+                    </svg>
+                    <div><strong id="donut-total">0</strong><small>incidents</small></div>
+                </div>
+                <p id="analytics-status" class="analytics-note">Loading live incident data…</p>
+            </article>
+            <article class="dashboard-panel">
+                <div class="panel-heading"><div><p class="eyebrow">Breakdown</p><h2>By severity</h2></div></div>
+                <div class="analytics-bars">
+                    <div class="analytics-bar-row"><span><i class="analytics-dot dot-low"></i>Low</span><strong id="analytics-low">0</strong><div><i id="analytics-low-bar"></i></div></div>
+                    <div class="analytics-bar-row"><span><i class="analytics-dot dot-medium"></i>Moderate</span><strong id="analytics-medium">0</strong><div><i id="analytics-medium-bar"></i></div></div>
+                    <div class="analytics-bar-row"><span><i class="analytics-dot dot-high"></i>High</span><strong id="analytics-high">0</strong><div><i id="analytics-high-bar"></i></div></div>
+                    <div class="analytics-bar-row"><span><i class="analytics-dot dot-critical"></i>Critical</span><strong id="analytics-critical">0</strong><div><i id="analytics-critical-bar"></i></div></div>
+                </div>
+            </article>
+        </section>
+        <section class="dashboard-panel analytics-summary">
+            <div><span class="metric-label">Open</span><strong id="analytics-open">0</strong></div>
+            <div><span class="metric-label">Fixed</span><strong id="analytics-fixed" class="green-text">0</strong></div>
+            <div><span class="metric-label">High impact</span><strong id="analytics-impact">0</strong></div>
+        </section>
+    </main>
+</div>
+<script>
+const API = "https://security-api.whisterbrowser.com";
+const levels = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];
+const colors = ["#60a5fa", "#facc15", "#fb923c", "#f87171"];
+async function loadAnalytics() {
+    const status = document.getElementById("analytics-status");
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+        const response = await fetch(`${API}/public/incidents`, {credentials: "include", signal: controller.signal});
+        const contentType = response.headers.get("content-type") || "";
+        if (!contentType.includes("application/json")) {
+            throw new Error("Sign in through the Whister Security sign-in page to view analytics.");
+        }
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Unable to load analytics.");
+        const incidents = result.incidents || [];
+        const counts = Object.fromEntries(levels.map((level) => [level, incidents.filter((incident) => incident.severity === level).length]));
+        const total = incidents.length;
+        const max = Math.max(1, ...Object.values(counts));
+        const totalLabel = document.getElementById("donut-total");
+        const countStartedAt = performance.now();
+        function animateTotal(now) {
+            const progress = Math.min(1, (now - countStartedAt) / 900);
+            totalLabel.textContent = String(Math.round(total * (1 - Math.pow(1 - progress, 3))));
+            if (progress < 1) requestAnimationFrame(animateTotal);
+        }
+        requestAnimationFrame(animateTotal);
+        let offset = 0;
+        levels.forEach((level, index) => {
+            const percentage = total ? counts[level] / total * 100 : 0;
+            const visiblePercentage = percentage > 0 ? Math.max(percentage - 1.1, 0) : 0;
+            const key = level.toLowerCase();
+            document.getElementById(`analytics-${key}`).textContent = counts[level];
+            const bar = document.getElementById(`analytics-${key}-bar`);
+            bar.style.transitionDelay = `${index * 180}ms`;
+            bar.style.width = `${counts[level] / max * 100}%`;
+            const segment = document.getElementById(`donut-${key}`);
+            const segmentOffset = offset;
+            segment.style.stroke = colors[index];
+            segment.style.strokeDasharray = "0 100";
+            segment.style.strokeDashoffset = "0";
+            segment.style.transitionDelay = `${index * 180}ms`;
+            setTimeout(() => {
+                segment.style.strokeDashoffset = `${-segmentOffset}`;
+                segment.style.strokeDasharray = `${visiblePercentage} ${100 - visiblePercentage}`;
+            }, 120 + index * 260);
+            offset += percentage;
+        });
+        document.getElementById("analytics-total").textContent = `${total} total`;
+        document.getElementById("analytics-open").textContent = incidents.filter((incident) => incident.status !== "Resolved").length;
+        document.getElementById("analytics-fixed").textContent = incidents.filter((incident) => incident.status === "Resolved").length;
+        document.getElementById("analytics-impact").textContent = counts.HIGH + counts.CRITICAL;
+        status.textContent = total ? "Live distribution from the incident register." : "No incidents are currently recorded.";
+    } catch (error) {
+        status.replaceChildren();
+        const message = document.createElement("span");
+        message.textContent = error.name === "AbortError"
+            ? "The security API took too long to respond. "
+            : `${error.message} `;
+        const link = document.createElement("a");
+        link.href = "security-signin.html";
+        link.textContent = error.name === "AbortError" ? "Sign in and retry." : "Sign in.";
+        status.append(message, link);
+    } finally {
+        clearTimeout(timeout);
+    }
+}
+loadAnalytics();
+</script>
+</body>
+</html>
