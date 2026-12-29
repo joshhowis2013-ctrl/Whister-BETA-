@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Whister's December 20, 2026 update-integrity security incident report.">
+    <meta name="theme-color" content="#071426">
+    <title>Whister update integrity security incident</title>
+    <link rel="icon" type="image/png" href="../whister-logo.png">
+    <link rel="stylesheet" href="../whister.css?v=5">
+    <link rel="stylesheet" href="../ie.css?v=3">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-left">
+            <div class="logo"><a href="../index.html" aria-label="Whister home"><img src="../whister-logo.png" width="30" height="30" alt="">Whister</a></div>
+            <nav class="nav-links" aria-label="Main navigation"><a href="index.html">Blog</a></nav>
+        </div>
+        <a class="nav-cta" href="../index.html#all-platforms">Download</a>
+    </header>
+
+    <main class="article-wrapper">
+        <a href="index.html" class="back-link">&larr; All articles</a>
+        <article>
+            <header>
+                <p class="article-meta"><time datetime="2026-12-20">December 20, 2026</time> · Whister Software</p>
+                <h1 class="article-title">Whister update integrity security incident</h1>
+                <p style="display:inline-block;margin:0 0 28px;padding:8px 13px;border:1px solid #f87171;border-radius:999px;background:rgba(239,68,68,.14);color:#fecaca;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">CRITICAL severity · Open</p>
+            </header>
+
+            <div class="article-content">
+                <h2>Summary</h2>
+                <p>We identified a critical gap in Whister’s built-in update flow. The path checked the update host, version, URL, size, and server-provided SHA-256, but did not verify the signed update manifest and downloaded installer before launching the installer.</p>
+
+                <h2>Potential impact</h2>
+                <p>If the update origin or serving infrastructure were compromised, an attacker could attempt to deliver arbitrary code that would execute under the browser user account during an update. We have no evidence that this vulnerability was exploited.</p>
+
+                <h2>Remediation</h2>
+                <ul>
+                    <li>Added manifest-signature verification before accepting an update.</li>
+                    <li>Added Authenticode verification for the downloaded installer.</li>
+                    <li>Kept HTTPS host, channel, version, URL, size, and SHA-256 validation enabled.</li>
+                    <li>Added visible failure handling and diagnostic logging instead of launching an unverified installer.</li>
+                </ul>
+
+                <h2>What users should do</h2>
+                <p>Install updates only through Whister’s official update flow and download pages. Do not run installers copied from unofficial mirrors or unexpected messages. We will keep this incident open while the hardened updater path completes release validation.</p>
+
+                <h2>December 21 status update</h2>
+                <p>The hardened updater path is implemented and now blocks installation when the signed manifest or Authenticode validation does not pass. We are deliberately keeping the incident open while production signing access, certificate validation, and clean Windows release checks are completed.</p>
+                <p><strong>Automatic updates are temporarily paused.</strong> This precaution prevents the current public channel from delivering an update while the production trust chain is being validated. Whister and the Security Center remain active.</p>
+                <p>The Whister Security Center remains active. It is the public place for incident status, update-trust controls, and release-validation progress; it is not being sunset or replaced by this incident report.</p>
+                <p><strong>Current status:</strong> Critical severity, open. Remediation is implemented; production signing and release validation are outstanding. <a href="security-center-update-2026-12-21.html">Read the December 21 Security Center update &rarr;</a></p>
+            </div>
+        </article>
+    </main>
+
+    <footer class="wf-main-footer">
+        <div class="wf-footer-copyright" style="margin-top:0;border-top:0;padding-top:0;">
+            <p>&copy; 2026 Whister Software. All rights reserved.</p>
+            <p><a href="../index.html" style="color:var(--muted);text-decoration:none;">Back to home</a></p>
+        </div>
+    </footer>
+</body>
+</html>
