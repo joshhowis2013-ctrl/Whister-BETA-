@@ -5,14 +5,22 @@
     <link>https://whisterbeta.whisterbrowser.com/security-incidents.html</link>
     <description>Public Whister security incidents, including severity, status, and summary.</description>
     <language>en</language>
-    <lastBuildDate>Tue, 29 Dec 2026 18:25:30 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 19:21:49 +0000</lastBuildDate>
+    <item>
+      <title>Installer keeps an existing Whister updater instead of replacing it</title>
+      <link>https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-29-installer-keeps-an-existing-whister-updater-instead-of-replacing-it-21a0fc96</link>
+      <guid isPermaLink="true">https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-29-installer-keeps-an-existing-whister-updater-instead-of-replacing-it-21a0fc96</guid>
+      <pubDate>Tue, 29 Dec 2026 18:30:56 +0000</pubDate>
+      <category>LOW</category>
+      <description>Severity: LOW. Status: Open. The Whister Windows installer (installer/whister.nsi, lines 71-74 in Whister-Browser-Patches-) keeps an existing WhisterUpdater.exe instead of overwriting it on install or upgrade. A stale or tampered updater binary from an earlier install can survive a reinstall, so security fixes to the updater may not reach users. Found in a read-only code review on 29 Dec 2026. No exploitation known. Fix planned: always replace the updater binary on install.</description>
+    </item>
     <item>
       <title>Production site serves deploy config and repository files</title>
       <link>https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-29-production-site-serves-deploy-config-and-repository-files-a4cd2956</link>
       <guid isPermaLink="true">https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-29-production-site-serves-deploy-config-and-repository-files-a4cd2956</guid>
       <pubDate>Tue, 29 Dec 2026 18:20:55 +0000</pubDate>
       <category>LOW</category>
-      <description>Severity: LOW. Status: Open. Since about 29 Dec 2026, the production whisterbeta Worker serves non-site repository files as public static assets, including wrangler.jsonc (Worker name, assets directory, compatibility date; no secrets), .gitignore, README.md, .github/workflows/*.yml, scripts/, apps/, prompts/, chromium/ and a 23 MB blog/Untitled-1.psd. .git and .env return 404. No credentials are exposed. Fix planned: deploy only site files or add .assetsignore rules to the production build.</description>
+      <description>Severity: LOW. Status: Resolved. Since about 29 Dec 2026, the production whisterbeta Worker serves non-site repository files as public static assets, including wrangler.jsonc (Worker name, assets directory, compatibility date; no secrets), .gitignore, README.md, .github/workflows/*.yml, scripts/, apps/, prompts/, chromium/ and a 23 MB blog/Untitled-1.psd. .git and .env return 404. No credentials are exposed. Fix planned: deploy only site files or add .assetsignore rules to the production build. Resolved 29 Dec 2026 by Whister-BETA- PR #13, which adds .assetsignore rules so the production build serves only site files; verified 18:42 Dublin.</description>
     </item>
     <item>
       <title>Preview build exposed Whister-BETA- Git metadata</title>
