@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Whister Security Center technical briefing for the open update-integrity incident.">
+    <title>Whister Security Briefing</title>
+    <link rel="icon" type="image/png" href="whister-logo.png">
+    <link rel="stylesheet" href="security-update.css">
+</head>
+<body>
+    <div class="briefing-noise" aria-hidden="true"></div>
+    <div class="page-loader" id="page-loader" role="status" aria-live="polite">
+        <div class="page-loader-grid" aria-hidden="true"></div>
+        <div class="page-loader-core">
+            <img src="whister-logo.png" alt="">
+            <span class="page-loader-kicker">WHISTER SECURITY CENTER</span>
+            <strong>Loading trust status</strong>
+            <i aria-hidden="true"></i>
+        </div>
+    </div>
+    <header class="briefing-header">
+        <a class="briefing-brand" href="index.html">
+            <img src="whister-logo.png" alt="">
+            <span>WHISTER <small>SECURITY BRIEFING</small></span>
+        </a>
+        <nav class="briefing-nav" aria-label="Briefing sections">
+            <a href="#overview">Overview</a>
+            <a href="#controls">Controls</a>
+            <a href="#recap">Recap</a>
+            <a href="#next-steps">Next steps</a>
+        </nav>
+        <div class="header-status"><i></i><span>LIVE PUBLIC STATUS</span><time id="live-clock">--:--:-- UTC</time></div>
+    </header>
+
+    <main class="briefing-shell">
+        <section class="briefing-hero" id="overview">
+            <div class="hero-copy">
+                <p class="kicker"><span class="pulse-dot"></span> UPDATE-INTEGRITY INCIDENT / 21 DEC 2026</p>
+                <h1 aria-label="Trust first. Updates paused."><span id="briefing-title"></span></h1>
+                <p class="hero-summary">Automatic updates are temporarily paused while Whister completes production signing and release validation.</p>
+                <div class="hero-actions">
+                    <a class="primary-action" href="blog/security-center-update-2026-12-21.html">Read the public update</a>
+                    <a class="quiet-action" href="security.html">Open Security Center <span>↗</span></a>
+                </div>
+            </div>
+            <div class="signal-panel" aria-label="Current incident status">
+                <div class="signal-ring"><span>OPEN</span><small>CRITICAL</small></div>
+                <div class="signal-line"><span>RESPONSE</span><strong>ACTIVE</strong></div>
+                <div class="signal-line"><span>AUTO UPDATES</span><strong class="amber">PAUSED</strong></div>
+                <div class="signal-line"><span>SECURITY CENTER</span><strong class="green">ONLINE</strong></div>
+            </div>
+        </section>
+
+        <section class="briefing-grid" aria-label="Incident overview">
+            <article class="briefing-card wide overview-reveal">
+                <div class="card-heading"><span class="card-index">01</span><h2>What changed</h2><span class="card-rule"></span></div>
+                <p>Whister identified a gap in its built-in update flow: the previous path validated update metadata and a downloaded hash but did not complete the required signed-manifest and installer trust checks before launch.</p>
+                <div class="check-list">
+                    <div><b>01</b><span>Signed update manifest verification added</span></div>
+                    <div><b>02</b><span>Windows Authenticode verification added</span></div>
+                    <div><b>03</b><span>Failed checks now block installation</span></div>
+                </div>
+            </article>
+
+            <article class="briefing-card pause-card overview-reveal">
+                <div class="card-heading"><span class="card-index">02</span><h2>Why paused</h2></div>
+                <p>Pausing automatic delivery prevents an unvalidated public package from moving through the release channel.</p>
+                <button class="details-toggle" type="button" aria-expanded="false" aria-controls="pause-details">Show control details <span>+</span></button>
+                <div class="hidden-details" id="pause-details" hidden>Local test certificates and unsigned packages are not being promoted to the public feed. Production signing must match the updater trust configuration before delivery resumes.</div>
+            </article>
+
+            <article class="briefing-card overview-reveal">
+                <div class="card-heading"><span class="card-index">03</span><h2>Release gate</h2></div>
+                <div class="gate-list">
+                    <div class="gate complete"><i>✓</i><span>Updater hardening implemented</span><b>DONE</b></div>
+                    <div class="gate current"><i>→</i><span>Production signing validation</span><b>ACTIVE</b></div>
+                    <div class="gate"><i>○</i><span>Clean Windows release checks</span><b>NEXT</b></div>
+                    <div class="gate"><i>○</i><span>Resume public delivery</span><b>HELD</b></div>
+                </div>
+            </article>
+
+            <article class="briefing-card timeline-card overview-reveal">
+                <div class="card-heading"><span class="card-index">04</span><h2>Response timeline</h2></div>
+                <ol class="timeline">
+                    <li><time>20 DEC</time><span>Critical update-integrity gap disclosed</span></li>
+                    <li><time>20 DEC</time><span>Manifest and Authenticode checks implemented</span></li>
+                    <li class="current"><time>21 DEC</time><span>Automatic updates paused for release validation</span></li>
+                    <li><time>NEXT</time><span>Public delivery resumes after trust-chain validation</span></li>
+                </ol>
+            </article>
+        </section>
+
+        <section class="control-section" id="controls" aria-labelledby="controls-title">
+            <div class="section-intro">
+                <p class="kicker"><span class="pulse-dot"></span> RELEASE TRUST MODEL</p>
+                <h2 id="controls-title">Every update must clear four gates.</h2>
+                <p>The release is not considered safe because one check passes. The updater now evaluates the complete chain before installation can begin.</p>
+            </div>
+            <div class="trust-chain">
+                <article class="trust-node" data-reveal><span>01</span><h3>Origin</h3><p>HTTPS host and approved channel identify where the package came from.</p><b>HOST / CHANNEL</b></article>
+                <i class="chain-arrow" aria-hidden="true">→</i>
+                <article class="trust-node" data-reveal><span>02</span><h3>Manifest</h3><p>The signed manifest binds version, URL, file size, and SHA-256 together.</p><b>SIGNATURE / HASH</b></article>
+                <i class="chain-arrow" aria-hidden="true">→</i>
+                <article class="trust-node" data-reveal><span>03</span><h3>Installer</h3><p>Windows Authenticode validation confirms the downloaded executable signer.</p><b>AUTHENTICODE</b></article>
+                <i class="chain-arrow" aria-hidden="true">→</i>
+                <article class="trust-node" data-reveal><span>04</span><h3>Decision</h3><p>Any failed gate blocks installation and records a diagnostic failure.</p><b>ALLOW / BLOCK</b></article>
+            </div>
+        </section>
+
+        <section class="deep-dive-section" aria-labelledby="deep-dive-title">
+            <div class="section-intro">
+                <p class="kicker"><span class="pulse-dot"></span> TECHNICAL DEEP DIVE</p>
+                <h2 id="deep-dive-title">The trust decision happens at the end of the chain.</h2>
+                <p>The important change is not one extra hash. It is the order of operations: metadata, signed manifest, downloaded bytes, and executable signer must agree before launch.</p>
+            </div>
+            <div class="deep-dive-grid">
+                <article class="deep-dive-card"><span class="card-index">BEFORE</span><h3>Metadata was not enough</h3><p>The old path could confirm that a response looked like the expected update without proving that the manifest and executable were signed by the expected authorities.</p></article>
+                <article class="deep-dive-card highlighted"><span class="card-index">NOW</span><h3>Verification is fail-closed</h3><p>The hardened path treats a missing, invalid, mismatched, or unverifiable trust signal as a blocked update. It does not silently continue.</p></article>
+                <article class="deep-dive-card"><span class="card-index">NEXT</span><h3>Production release validation</h3><p>The implementation must still be exercised with the production certificate, production manifest key, clean Windows installs, and the public feed before delivery resumes.</p></article>
+            </div>
+        </section>
+
+        <section class="recap-section" id="recap" aria-labelledby="recap-title">
+            <div class="recap-heading">
+                <div>
+                    <p class="kicker"><span class="pulse-dot"></span> INCIDENT RECAP / SCROLL TO TODAY</p>
+                    <h2 id="recap-title">What happened, in order.</h2>
+                </div>
+                <p>Each entry records the response as it happened. The final marker is the current public state.</p>
+            </div>
+            <div class="recap-timeline">
+                <div class="recap-line" aria-hidden="true"></div>
+                <article class="recap-event" data-reveal>
+                    <div class="event-marker">01</div>
+                    <div class="event-date">20 DEC 2026 <span>DISCOVERY</span></div>
+                    <div class="event-body"><h3>Update integrity gap identified</h3><p>Review found that the update path checked host, channel, version, URL, size, and a server-provided SHA-256, but did not fully verify the signed manifest and downloaded installer before launch.</p></div>
+                </article>
+                <article class="recap-event" data-reveal>
+                    <div class="event-marker">02</div>
+                    <div class="event-date">20 DEC 2026 <span>ASSESSMENT</span></div>
+                    <div class="event-body"><h3>Incident classified as critical</h3><p>The possible impact was arbitrary code execution through a compromised update origin or serving path. No evidence of exploitation was found, but the trust gap required a critical response.</p></div>
+                </article>
+                <article class="recap-event" data-reveal>
+                    <div class="event-marker">03</div>
+                    <div class="event-date">20 DEC 2026 <span>REMEDIATION</span></div>
+                    <div class="event-body"><h3>Hardened verification path implemented</h3><p>Manifest-signature verification and Windows Authenticode checks were added. Failed validation now blocks installation and records a diagnostic failure instead of launching an unverified package.</p></div>
+                </article>
+                <article class="recap-event" data-reveal>
+                    <div class="event-marker">04</div>
+                    <div class="event-date">20 DEC 2026 <span>RELEASE CONTROL</span></div>
+                    <div class="event-body"><h3>Public release held back</h3><p>The team kept the unsigned and local-test packages out of the public feed. A local test certificate cannot replace the production trust chain.</p></div>
+                </article>
+                <article class="recap-event" data-reveal>
+                    <div class="event-marker">05</div>
+                    <div class="event-date">21 DEC 2026 <span>PAUSE</span></div>
+                    <div class="event-body"><h3>Automatic updates temporarily paused</h3><p>Automatic delivery was paused as a precaution while production signing access, certificate validation, and clean Windows release checks are completed.</p></div>
+                </article>
+                <article class="recap-event current-event" data-reveal>
+                    <div class="event-marker">NOW</div>
+                    <div class="event-date">21 DEC 2026 <span>PUBLIC STATUS</span></div>
+                    <div class="event-body"><h3>Security Center remains active</h3><p>Remediation is implemented, but the incident remains open. The next status change will follow end-to-end production release validation. Whister is not being shut down, and the Security Center is not being sunset.</p></div>
+                </article>
+            </div>
+        </section>
+
+        <section class="next-steps-section" id="next-steps" aria-labelledby="next-steps-title">
+            <div class="section-intro">
+                <p class="kicker"><span class="pulse-dot"></span> WHAT HAPPENS NEXT</p>
+                <h2 id="next-steps-title">The path back to automatic delivery.</h2>
+                <p>These are the gates that must be completed before the pause can be lifted. A green result at one stage does not skip the next one.</p>
+            </div>
+            <div class="next-steps-list">
+                <article class="next-step" data-reveal><span class="next-step-index">01</span><div><h3>Confirm production signing</h3><p>Verify access to the production-trusted Windows certificate and confirm the manifest signing key matches the updater configuration.</p></div><b>OPEN</b></article>
+                <article class="next-step" data-reveal><span class="next-step-index">02</span><div><h3>Run clean-machine checks</h3><p>Test installation and update verification on clean Windows 10 and Windows 11 environments, including rejection cases.</p></div><b>QUEUED</b></article>
+                <article class="next-step" data-reveal><span class="next-step-index">03</span><div><h3>Verify the public feed</h3><p>Publish only a production-signed package, then independently verify manifest signature, installer signer, hash, size, URL, and channel.</p></div><b>QUEUED</b></article>
+                <article class="next-step" data-reveal><span class="next-step-index">04</span><div><h3>Publish a status change</h3><p>Update this page, the incident report, and the Security Center before automatic delivery resumes. The incident will not be silently closed.</p></div><b>HELD</b></article>
+            </div>
+            <div class="resume-criteria"><span class="resume-icon">!</span><div><strong>Resume criteria</strong><p>Automatic updates resume only after all four steps pass and the public release can be reproduced from the trusted production inputs.</p></div></div>
+        </section>
+
+        <section class="guidance-section" aria-labelledby="guidance-title">
+            <div class="section-intro">
+                <p class="kicker">FOR WHISTER USERS</p>
+                <h2 id="guidance-title">What to do right now.</h2>
+            </div>
+            <div class="guidance-grid">
+                <article class="guidance-card"><span class="guidance-number">A</span><h3>Keep using Whister</h3><p>The browser and Security Center remain online. This pause affects automatic update delivery, not normal browsing.</p></article>
+                <article class="guidance-card"><span class="guidance-number">B</span><h3>Use official sources</h3><p>Only trust downloads and notices linked from the official Whister website and Security Center.</p></article>
+                <article class="guidance-card"><span class="guidance-number">C</span><h3>Wait for the gate</h3><p>Do not install copied, mirrored, unsigned, or locally signed packages while public delivery is paused.</p></article>
+            </div>
+        </section>
+
+        <section class="faq-section" aria-labelledby="faq-title">
+            <div class="section-intro">
+                <p class="kicker">COMMON QUESTIONS</p>
+                <h2 id="faq-title">Clear answers, no guesswork.</h2>
+            </div>
+            <div class="faq-list">
+                <details open><summary>Is Whister being shut down?</summary><p>No. Whister remains available, and the Security Center remains active. Only automatic update delivery is temporarily paused.</p></details>
+                <details><summary>Was an attack confirmed?</summary><p>No evidence of exploitation has been found. The incident is critical because the update trust gap could have allowed arbitrary code execution if the serving path were compromised.</p></details>
+                <details><summary>When will updates resume?</summary><p>After production signing, certificate validation, clean Windows checks, and end-to-end public feed verification pass. We will update this page when that gate changes.</p></details>
+                <details><summary>What does “fail-closed” mean here?</summary><p>It means the updater chooses not to install when a required trust check cannot be completed. A network error, invalid signature, mismatched hash, wrong publisher, or incomplete manifest is treated as a stop condition.</p></details>
+                <details><summary>Why not use the local test certificate?</summary><p>A local test certificate is useful for controlled development but is not trusted as a public Whister release identity. Using it publicly would make the update chain misleading rather than secure.</p></details>
+            </div>
+        </section>
+
+        <section class="briefing-footer-card">
+            <div>
+                <p class="kicker">STATUS COMMITMENT</p>
+                <h2>This page will change when the release gate changes.</h2>
+                <p>The incident remains open until production signing and end-to-end release validation are complete. Whister Security Center is active and is not being sunset.</p>
+            </div>
+            <a class="primary-action" href="security-incidents.html">View incident log <span>↗</span></a>
+        </section>
+    </main>
+
+    <footer class="briefing-footer"><span>WHISTER SECURITY CENTER</span><a href="index.html">Return to Whister</a><a href="blog/index.html">Blog</a></footer>
+    <script src="security-update.js"></script>
+</body>
+</html>

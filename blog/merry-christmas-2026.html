@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A Christmas message from everyone at Whister Software.">
+    <meta name="theme-color" content="#071426">
+    <title>Merry Christmas from Whister</title>
+    <link rel="icon" type="image/png" href="../whister-logo.png">
+    <link rel="stylesheet" href="../whister.css?v=5">
+    <link rel="stylesheet" href="../ie.css?v=3">
+    <style>
+        body.christmas-post { background: #071426; }
+        .christmas-post::before {
+            content: "";
+            position: fixed;
+            z-index: -1;
+            inset: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 16% 18%, rgba(248, 113, 113, .2), transparent 24%),
+                radial-gradient(circle at 84% 22%, rgba(74, 222, 128, .16), transparent 26%),
+                radial-gradient(circle at 50% 100%, rgba(96, 165, 250, .16), transparent 38%),
+                linear-gradient(145deg, #071426, #102b35 52%, #160f22);
+        }
+        .christmas-post .article-wrapper { max-width: 960px; }
+        .christmas-post article {
+            overflow: hidden;
+            border: 1px solid rgba(134, 239, 172, .3);
+            border-radius: 24px;
+            background: linear-gradient(145deg, rgba(11, 31, 42, .96), rgba(8, 16, 29, .98));
+            box-shadow: 0 26px 90px rgba(0, 0, 0, .35), 0 0 70px rgba(74, 222, 128, .08);
+        }
+        .christmas-hero {
+            position: relative;
+            padding: 72px 58px 58px;
+            text-align: center;
+            background:
+                radial-gradient(circle at 50% 30%, rgba(248, 113, 113, .2), transparent 24%),
+                linear-gradient(135deg, rgba(22, 101, 52, .34), rgba(127, 29, 29, .25));
+        }
+        .christmas-hero::before {
+            content: "✦  ✧  ✦  ✧  ✦";
+            display: block;
+            margin-bottom: 22px;
+            color: #fde68a;
+            font-size: 22px;
+            letter-spacing: .7em;
+        }
+        .christmas-hero h1 {
+            margin: 0;
+            color: #f8fafc;
+            font-size: clamp(42px, 8vw, 78px);
+            line-height: .98;
+            letter-spacing: -.06em;
+        }
+        .christmas-hero p {
+            max-width: 600px;
+            margin: 22px auto 0;
+            color: #d1fae5;
+            font-size: 1.12rem;
+        }
+        .christmas-tree-stage {
+            display: grid;
+            place-items: center;
+            min-height: 280px;
+            padding: 30px 20px 22px;
+            background: linear-gradient(180deg, rgba(8, 47, 73, .32), rgba(8, 16, 29, .05));
+        }
+        .christmas-tree {
+            position: relative;
+            width: 210px;
+            height: 220px;
+            filter: drop-shadow(0 18px 20px rgba(0, 0, 0, .3));
+        }
+        .tree-star {
+            position: absolute;
+            z-index: 3;
+            top: 0;
+            left: 50%;
+            color: #fde68a;
+            font-size: 32px;
+            line-height: 1;
+            transform: translateX(-50%);
+            text-shadow: 0 0 8px #facc15, 0 0 24px rgba(250, 204, 21, .8);
+            animation: tree-star-pulse 1.8s ease-in-out infinite;
+        }
+        .tree-layer {
+            position: absolute;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-right: solid transparent;
+            border-left: solid transparent;
+            transform: translateX(-50%);
+            filter: drop-shadow(0 6px 0 rgba(4, 27, 24, .26));
+        }
+        .tree-layer.one {
+            top: 30px;
+            border-right-width: 54px;
+            border-left-width: 54px;
+            border-bottom: 76px solid #16804f;
+        }
+        .tree-layer.two {
+            top: 70px;
+            border-right-width: 78px;
+            border-left-width: 78px;
+            border-bottom: 94px solid #116b45;
+        }
+        .tree-layer.three {
+            top: 116px;
+            border-right-width: 101px;
+            border-left-width: 101px;
+            border-bottom: 105px solid #0d5a3c;
+        }
+        .tree-trunk {
+            position: absolute;
+            right: 86px;
+            bottom: 0;
+            width: 38px;
+            height: 48px;
+            border-radius: 4px 4px 8px 8px;
+            background: linear-gradient(90deg, #713f12, #a16207, #713f12);
+        }
+        .tree-light {
+            position: absolute;
+            z-index: 2;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #fef08a;
+            box-shadow: 0 0 7px 2px currentColor;
+            animation: tree-light-blink 1.5s ease-in-out infinite alternate;
+        }
+        .tree-light.red { color: #fb7185; background: #fb7185; }
+        .tree-light.blue { color: #67e8f9; background: #67e8f9; animation-delay: .45s; }
+        .tree-light.gold { color: #fde047; background: #fde047; animation-delay: .9s; }
+        .tree-light.l1 { top: 66px; left: 89px; }
+        .tree-light.l2 { top: 105px; left: 55px; }
+        .tree-light.l3 { top: 119px; right: 45px; }
+        .tree-light.l4 { top: 153px; left: 37px; }
+        .tree-light.l5 { top: 169px; left: 99px; }
+        .tree-light.l6 { top: 151px; right: 28px; }
+        .tree-garland {
+            position: absolute;
+            z-index: 2;
+            left: 32px;
+            top: 126px;
+            width: 150px;
+            height: 40px;
+            border-bottom: 3px solid #facc15;
+            border-radius: 0 0 50% 50%;
+            transform: rotate(-4deg);
+            opacity: .85;
+        }
+        .tree-caption {
+            margin: 2px 0 0;
+            color: #a7f3d0;
+            font-size: .86rem;
+            text-align: center;
+        }
+        .christmas-post .article-content { padding: 44px 58px 58px; }
+        .christmas-post .article-content p { color: #d6deea; }
+        .year-recap {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 28px 0 36px;
+        }
+        .year-recap div {
+            padding: 18px;
+            border: 1px solid rgba(134, 239, 172, .22);
+            border-radius: 12px;
+            background: rgba(6, 34, 39, .55);
+        }
+        .year-recap strong {
+            display: block;
+            margin-bottom: 6px;
+            color: #fde68a;
+            font-size: 1.15rem;
+        }
+        .year-recap span { color: #b8c8d6; font-size: .9rem; line-height: 1.45; }
+        .christmas-signoff {
+            margin-top: 36px;
+            padding: 24px;
+            border-left: 4px solid #ef4444;
+            background: linear-gradient(90deg, rgba(127, 29, 29, .28), rgba(22, 101, 52, .16));
+        }
+        .christmas-signoff strong { color: #fef3c7; }
+        @media (max-width: 680px) {
+            .christmas-hero { padding: 52px 26px 42px; }
+            .christmas-post .article-content { padding: 34px 26px 42px; }
+            .year-recap { grid-template-columns: 1fr; }
+        }
+        @keyframes tree-star-pulse { 50% { transform: translateX(-50%) scale(1.16); opacity: .78; } }
+        @keyframes tree-light-blink { from { opacity: .55; transform: scale(.8); } to { opacity: 1; transform: scale(1.18); } }
+        @media (prefers-reduced-motion: reduce) {
+            .tree-star, .tree-light { animation: none; }
+        }
+    </style>
+</head>
+<body class="christmas-post">
+    <header class="navbar">
+        <div class="nav-left">
+            <div class="logo"><a href="../index.html" aria-label="Whister home"><img src="../whister-logo.png" width="30" height="30" alt="">Whister</a></div>
+            <nav class="nav-links" aria-label="Main navigation"><a href="index.html">Blog</a></nav>
+        </div>
+        <a class="nav-cta" href="../index.html#all-platforms">Download</a>
+    </header>
+
+    <main class="article-wrapper">
+        <a href="index.html" class="back-link">&larr; All articles</a>
+        <article>
+            <header class="christmas-hero">
+                <p class="article-meta"><time datetime="2026-12-25">December 25, 2026</time> · Whister Software</p>
+                <h1>Merry Christmas!</h1>
+                <p>Warm wishes from everyone at Whister. May your holiday be peaceful, joyful, and full of time with the people you love.</p>
+            </header>
+            <div class="christmas-tree-stage" aria-label="Animated Christmas tree">
+                <div>
+                    <div class="christmas-tree" aria-hidden="true">
+                        <span class="tree-star">★</span>
+                        <span class="tree-layer one"></span>
+                        <span class="tree-layer two"></span>
+                        <span class="tree-layer three"></span>
+                        <span class="tree-garland"></span>
+                        <span class="tree-light gold l1"></span>
+                        <span class="tree-light red l2"></span>
+                        <span class="tree-light blue l3"></span>
+                        <span class="tree-light blue l4"></span>
+                        <span class="tree-light gold l5"></span>
+                        <span class="tree-light red l6"></span>
+                        <span class="tree-trunk"></span>
+                    </div>
+                    <p class="tree-caption">A little holiday light from Whister</p>
+                </div>
+            </div>
+
+            <div class="article-content">
+                <p>As the year comes to a close, we want to take a moment to say <strong>happy Christmas</strong> and thank everyone who has tried Whister, shared feedback, reported issues, or followed along as the browser continues to grow.</p>
+
+                <h2>2026 with Whister</h2>
+                <p>This year brought plenty of building, learning, and community feedback. Here is a quick look back at some of the moments that shaped Whister:</p>
+                <div class="year-recap">
+                    <div><strong>New beginnings</strong><span>We rebuilt and refined the Whister browser experience for the next stage of the project.</span></div>
+                    <div><strong>More privacy</strong><span>We expanded privacy controls, included uBlock Origin, and made security status easier to understand.</span></div>
+                    <div><strong>A growing community</strong><span>Feedback from early users helped guide new settings, search improvements, and a more personal browser feel.</span></div>
+                </div>
+
+                <h2>A little holiday thank-you</h2>
+                <p>Whister is built one improvement at a time, and this community helps shape every step. Whether you use Whister every day or are simply watching the project develop, your support means a lot to us.</p>
+
+                <p>We hope you get a chance to slow down, enjoy a good meal, open something special, and spend time with family and friends. If this season is difficult for you, we hope you find a little comfort and kindness too.</p>
+
+                <div class="christmas-signoff">
+                    <strong>Merry Christmas and happy holidays from the whole Whister team.</strong>
+                    <p>Thank you for being part of the journey. We cannot wait to show you what is next.</p>
+                </div>
+
+                <p><a href="index.html">&larr; Back to the Whister blog</a></p>
+            </div>
+        </article>
+    </main>
+
+    <footer class="wf-main-footer">
+        <div class="wf-footer-copyright" style="margin-top:0;border-top:0;padding-top:0;">
+            <p>&copy; 2026 Whister Software. All rights reserved.</p>
+            <p><a href="../index.html" style="color:var(--muted);text-decoration:none;">Back to home</a></p>
+        </div>
+    </footer>
+</body>
+</html>
