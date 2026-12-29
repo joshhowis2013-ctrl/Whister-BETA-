@@ -42,8 +42,11 @@ function incidentUrl(incident) {
 
 function apiError(response, fallback) {
     const contentType = response.headers.get("content-type") || "";
-    if (!contentType.includes("application/json")) {
+    if (response.status === 401 || (response.redirected && /login|cdn-cgi\/access/.test(response.url))) {
         return new Error("You are not signed in. Open the security sign-in page and try again.");
+    }
+    if (!contentType.includes("application/json")) {
+        return new Error("The security service returned an unexpected response. Retry the page.");
     }
     return response.json().then((result) =>
         new Error(result.error || fallback));
