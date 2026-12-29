@@ -6,7 +6,7 @@
     var style = document.createElement("style");
     style.id = "site-nav-toggle-style";
     style.textContent = ".nav-toggle{display:none}";
-    document.head.appendChild(style);
+    document.head.insertBefore(style, document.head.firstChild);
   }
 
   if (!nav.id) nav.id = "site-nav-links";
