@@ -1,0 +1,33 @@
+name: Refresh security RSS feed
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/generate-security-feed.py
+      - .github/workflows/security-feed.yml
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate feed from the public incident register
+        run: python3 scripts/generate-security-feed.py
+      - name: Commit the feed when it changed
+        run: |
+          if git diff --quiet -- security-feed.xml; then
+            echo "Feed is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add security-feed.xml
+          git commit -m "Refresh the public security incident RSS feed"
+          git push

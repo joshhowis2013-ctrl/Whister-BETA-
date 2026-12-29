@@ -21,6 +21,8 @@
             <a href="security-analytics.html"><span>◒</span>Analytics</a>
             <a href="security-incidents.html"><span>!</span>Incident log</a>
             <a href="security-controls.html"><span>✓</span>Update controls</a>
+            <a href="security-activity.html"><span>▣</span>Activity</a>
+            <a href="account.html?section=contributions"><span>▤</span>Your contributions</a>
             <a href="security-next-steps.html"><span>→</span>Next steps</a>
         </nav>
         <div class="sidebar-label">Whister</div>
@@ -57,6 +59,7 @@
                     <button class="profile-nav-button" type="button" data-section="security" aria-label="Security"><span aria-hidden="true">◇</span><b>Security</b></button>
                     <button class="profile-nav-button" type="button" data-section="notifications" aria-label="Notifications"><span aria-hidden="true">●</span><b>Notifications</b></button>
                     <button class="profile-nav-button" type="button" data-section="sessions" aria-label="Sessions"><span aria-hidden="true">↗</span><b>Sessions</b></button>
+                    <button class="profile-nav-button" type="button" data-section="contributions" aria-label="Your contributions"><span aria-hidden="true">▤</span><b>Your contributions</b></button>
                 </aside>
                 <div class="profile-content">
                     <div class="account-panel-loader" id="account-panel-loader" role="status" aria-live="polite" hidden>
@@ -116,6 +119,25 @@
                         <p class="eyebrow">Sessions</p>
                         <div class="session-row"><span class="status-dot"></span><span><strong>Current browser session</strong><small>Protected by Cloudflare Access</small></span><b>ACTIVE</b></div>
                         <a class="outline-button" href="https://security-api.whisterbrowser.com/cdn-cgi/access/logout">Sign out of this session</a>
+                    </section>
+                    <section class="account-panel account-settings-panel" id="contributions" data-panel="contributions">
+                        <p class="eyebrow">Your contributions</p>
+                        <p class="settings-description" id="contribution-status">Sign in to see work tied to your account.</p>
+                        <div class="contribution-counts" aria-label="Contribution counts">
+                            <article class="metric-card"><span class="metric-label">Reports</span><strong id="contribution-reports">0</strong><span class="metric-foot">Your submissions</span></article>
+                            <article class="metric-card"><span class="metric-label">Comments</span><strong id="contribution-comments">0</strong><span class="metric-foot">Your discussion posts</span></article>
+                            <article class="metric-card"><span class="metric-label">Incident updates</span><strong id="contribution-updates">0</strong><span class="metric-foot">Admin opens and edits</span></article>
+                            <article class="metric-card"><span class="metric-label">GitHub</span><strong id="contribution-github">0</strong><span class="metric-foot">PRs, issues, commits</span></article>
+                        </div>
+                        <p class="contribution-empty" id="contribution-empty" hidden>No contributions to show yet.</p>
+                        <p class="contribution-empty" id="contribution-signin" hidden>Sign in through Cloudflare Access to see your reports, comments, and incident updates. <a href="security-signin.html">Sign in</a>.</p>
+                        <ol class="activity-list" id="contribution-list"></ol>
+                        <form id="github-username-form" class="profile-form contribution-github-form">
+                            <p class="eyebrow">GitHub activity</p>
+                            <p class="settings-description">The account API does not store a GitHub username. Enter a public GitHub username to load that account's merged pull requests, opened issues, and commits. The username is saved in this browser and is not checked against the signed-in Whister account.</p>
+                            <label>GitHub username<input id="github-username" name="githubUsername" maxlength="39" pattern="[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?" placeholder="octocat"></label>
+                            <button class="outline-button" type="submit">Load GitHub activity</button>
+                        </form>
                     </section>
                 </div>
             </div>
@@ -211,10 +233,12 @@ density.addEventListener("change", () => {
 });
 document.documentElement.dataset.density = density.value;
 const rememberWorkspace = document.getElementById("remember-workspace");
+const requestedSection = new URLSearchParams(window.location.search).get("section");
 const lastSection = window.localStorage.getItem("whister.last-account-section");
-if (rememberWorkspace.checked && lastSection && lastSection !== "profile") {
-    document.querySelector(`.profile-nav-button[data-section="${lastSection}"]`)?.click();
-}
+const initialSection = requestedSection || (rememberWorkspace.checked ? lastSection : "");
+const initialButton = [...document.querySelectorAll(".profile-nav-button")]
+    .find((button) => button.dataset.section === initialSection);
+if (initialButton && initialSection !== "profile") initialButton.click();
 
 (async () => {
     try {
@@ -226,6 +250,7 @@ if (rememberWorkspace.checked && lastSection && lastSection !== "profile") {
         document.getElementById("account-username").textContent = user.username || "Whister user";
         document.getElementById("account-role").textContent = `Role: ${user.role || "member"}`;
         renderAvatar(user);
+        loadContributions(user);
         document.getElementById("avatar-file").addEventListener("change", async (event) => {
             const file = event.target.files[0];
             if (!file) return;
@@ -282,8 +307,222 @@ if (rememberWorkspace.checked && lastSection && lastSection !== "profile") {
         showAccountError(error instanceof TypeError
             ? "The security service could not be reached. Sign in through Cloudflare Access and try again."
             : error.message);
+        loadContributions(null);
     }
 })();
+let signedInUser = null;
+function incidentHref(slug) {
+    return slug ? `security-incident.html?incident=${encodeURIComponent(slug)}` : "";
+}
+function addContributionItem(when, title, detail, href) {
+    const list = document.getElementById("contribution-list");
+    const item = document.createElement("li");
+    const time = document.createElement("time");
+    time.dateTime = when || "";
+    const parsed = new Date(when);
+    time.textContent = Number.isNaN(parsed.getTime()) ? "" : parsed.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+    const body = document.createElement("div");
+    const heading = document.createElement("strong");
+    if (href) {
+        const link = document.createElement("a");
+        link.href = href;
+        link.textContent = title;
+        heading.append(link);
+    } else {
+        heading.textContent = title;
+    }
+    const small = document.createElement("small");
+    small.textContent = detail;
+    body.append(heading, small);
+    item.append(time, body);
+    list.append(item);
+}
+let contributionLoadId = 0;
+async function loadGithubActivity(username) {
+    const rows = [];
+    let succeeded = 0;
+    let failed = 0;
+    for (const repo of ["Whister-BETA-", "Whister-Browser-Patches-"]) {
+        const pulls = await fetch(`https://api.github.com/search/issues?q=${encodeURIComponent(`repo:joshhowis2013-ctrl/${repo} author:${username} is:pr is:merged`)}`, { headers: { Accept: "application/vnd.github+json" } });
+        if (pulls.ok) {
+            succeeded += 1;
+            const payload = await pulls.json();
+            (payload.items || []).forEach((item) => rows.push({
+                when: item.pull_request?.merged_at || item.closed_at || item.created_at,
+                title: item.title,
+                detail: `Merged pull request · ${repo} #${item.number}`,
+                href: item.html_url,
+                kind: "github",
+            }));
+        } else {
+            failed += 1;
+        }
+        const issues = await fetch(`https://api.github.com/repos/joshhowis2013-ctrl/${repo}/issues?creator=${encodeURIComponent(username)}&state=all&per_page=50`, { headers: { Accept: "application/vnd.github+json" } });
+        if (issues.ok) {
+            succeeded += 1;
+            const payload = await issues.json();
+            payload.filter((item) => !item.pull_request).forEach((item) => rows.push({
+                when: item.created_at,
+                title: item.title,
+                detail: `Opened issue · ${repo} #${item.number}`,
+                href: item.html_url,
+                kind: "github",
+            }));
+        } else {
+            failed += 1;
+        }
+        const commits = await fetch(`https://api.github.com/repos/joshhowis2013-ctrl/${repo}/commits?author=${encodeURIComponent(username)}&per_page=20`, { headers: { Accept: "application/vnd.github+json" } });
+        if (commits.ok) {
+            succeeded += 1;
+            const payload = await commits.json();
+            payload.forEach((item) => rows.push({
+                when: item.commit?.author?.date || "",
+                title: (item.commit?.message || "Commit").split("\n")[0],
+                detail: `Commit · ${repo}`,
+                href: item.html_url,
+                kind: "github",
+            }));
+        } else {
+            failed += 1;
+        }
+    }
+    if (!succeeded) throw new Error("GitHub activity could not be loaded.");
+    return { rows, partial: failed > 0 };
+}
+async function readContributionResponse(path) {
+    const response = await fetch(`${API}${path}?limit=50`, { credentials: "include" });
+    const contentType = response.headers.get("content-type") || "";
+    if (response.status === 401) {
+        const error = new Error("Sign in required");
+        error.status = 401;
+        throw error;
+    }
+    if (!contentType.includes("application/json")) {
+        throw new Error("The security service returned an unexpected response.");
+    }
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || "Could not load your contributions.");
+    return payload;
+}
+function activityLabel(action) {
+    if (action === "incident.created") return "Opened incident";
+    if (action === "incident.severity_changed") return "Changed severity";
+    if (action === "incident.remediation_logged") return "Logged remediation";
+    return "Updated incident";
+}
+function activityDetail(item) {
+    const details = item.details || {};
+    const parts = [];
+    if (details.status) parts.push(`Status: ${details.status}`);
+    if (details.severity) parts.push(`Severity: ${details.severity}`);
+    if (details.date) parts.push(`Date: ${details.date}`);
+    if (item.incident?.status && !details.status) parts.push(`Current status: ${item.incident.status}`);
+    return parts.join(" · ") || activityLabel(item.action);
+}
+async function loadContributions(user) {
+    const loadId = ++contributionLoadId;
+    signedInUser = user;
+    const status = document.getElementById("contribution-status");
+    const empty = document.getElementById("contribution-empty");
+    const signin = document.getElementById("contribution-signin");
+    const list = document.getElementById("contribution-list");
+    list.replaceChildren();
+    empty.hidden = true;
+    signin.hidden = true;
+    document.getElementById("contribution-reports").textContent = "0";
+    document.getElementById("contribution-comments").textContent = "0";
+    document.getElementById("contribution-updates").textContent = "0";
+    document.getElementById("contribution-github").textContent = "0";
+    if (!user) {
+        status.textContent = "Sign in through Cloudflare Access to see your contributions.";
+        signin.hidden = false;
+        return;
+    }
+    status.textContent = `Signed in as ${user.username || "Whister user"}. Security history below is limited to this account.`;
+    const rows = [];
+    try {
+        const [requestsPayload, commentsPayload, activityPayload] = await Promise.all([
+            readContributionResponse("/api/me/incident-requests"),
+            readContributionResponse("/api/me/comments"),
+            readContributionResponse("/api/me/activity"),
+        ]);
+        const requests = Array.isArray(requestsPayload.requests) ? requestsPayload.requests : [];
+        const comments = Array.isArray(commentsPayload.comments) ? commentsPayload.comments : [];
+        const activity = Array.isArray(activityPayload.activity) ? activityPayload.activity : [];
+        document.getElementById("contribution-reports").textContent = String(requests.length);
+        document.getElementById("contribution-comments").textContent = String(comments.length);
+        document.getElementById("contribution-updates").textContent = String(activity.length);
+        requests.forEach((request) => {
+            const note = request.review_note ? ` Review note: ${request.review_note}` : "";
+            rows.push({
+                when: request.reviewed_at || request.created_at || request.date,
+                title: request.title || "Incident report",
+                detail: `${request.status || "Pending"} · ${request.severity || "Unrated"} · ${request.summary || ""}${note}`.trim(),
+                href: "",
+            });
+        });
+        comments.forEach((comment) => {
+            const title = comment.incident_title || "Incident no longer available";
+            rows.push({
+                when: comment.created_at,
+                title,
+                detail: comment.body || "",
+                href: incidentHref(comment.incident_slug),
+            });
+        });
+        activity.forEach((item) => {
+            const incident = item.incident || {};
+            rows.push({
+                when: item.created_at,
+                title: incident.title || "Incident no longer available",
+                detail: `${activityLabel(item.action)} · ${activityDetail(item)}`,
+                href: incidentHref(incident.slug),
+            });
+        });
+    } catch (error) {
+        if (loadId !== contributionLoadId) return;
+        if (error.status === 401) {
+            status.textContent = "Sign in through Cloudflare Access to see your contributions.";
+            signin.hidden = false;
+            return;
+        }
+        status.textContent = error.message || "Your contributions could not be loaded.";
+        empty.hidden = false;
+        empty.textContent = "The contribution lists could not be loaded. Try again after signing in.";
+    }
+    const savedGithub = window.localStorage.getItem("whister.github-username") || "";
+    const githubInput = document.getElementById("github-username");
+    if (savedGithub) githubInput.value = savedGithub;
+    if (savedGithub) {
+        try {
+            const githubResult = await loadGithubActivity(savedGithub);
+            if (loadId !== contributionLoadId) return;
+            document.getElementById("contribution-github").textContent = String(githubResult.rows.length);
+            rows.push(...githubResult.rows);
+            status.textContent = `${status.textContent} Showing public GitHub activity for ${savedGithub}, which is not verified against this account.${githubResult.partial ? " Some GitHub requests failed." : ""}`;
+        } catch {
+            if (loadId !== contributionLoadId) return;
+            status.textContent = `${status.textContent} GitHub activity for ${savedGithub} could not be loaded.`;
+        }
+    }
+    if (loadId !== contributionLoadId) return;
+    rows.sort((a, b) => String(b.when || "").localeCompare(String(a.when || "")));
+    rows.forEach((row) => addContributionItem(row.when, row.title, row.detail, row.href));
+    if (!rows.length && signin.hidden && empty.hidden) {
+        empty.hidden = false;
+        empty.textContent = "You have no reports, comments, incident updates, or GitHub activity to show yet.";
+    }
+}
+document.getElementById("github-username-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const username = document.getElementById("github-username").value.trim();
+    if (!username) {
+        window.localStorage.removeItem("whister.github-username");
+    } else {
+        window.localStorage.setItem("whister.github-username", username);
+    }
+    loadContributions(signedInUser);
+});
 function renderAvatar(user) {
     const target = document.getElementById("profile-avatar");
     target.replaceChildren();

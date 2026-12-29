@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Whister Security Incident</title>
     <link rel="icon" href="whister-logo.png">
+    <link rel="alternate" type="application/rss+xml" title="Whister Security incidents" href="security-feed.xml">
     <link rel="stylesheet" href="security.css">
 </head>
 <body>
@@ -20,6 +21,8 @@
             <a href="security.html"><span>▦</span>Overview</a>
             <a class="active" href="security-incidents.html"><span>!</span>Incident log</a>
             <a href="security-controls.html"><span>✓</span>Update controls</a>
+            <a href="security-activity.html"><span>▣</span>Activity</a>
+            <a href="account.html?section=contributions"><span>▤</span>Your contributions</a>
             <a href="security-next-steps.html"><span>→</span>Next steps</a>
         </nav>
         <div class="sidebar-label">Whister</div>
@@ -70,6 +73,10 @@
             <button class="outline-button" type="submit">Save changes</button>
         </form>
     </section>
+    <section class="dashboard-panel" aria-labelledby="incident-timeline-title">
+        <div class="panel-heading"><div><p class="eyebrow">Record history</p><h2 id="incident-timeline-title">Status timeline</h2><p class="subtitle">Public dates from the incident record. Intermediate status and severity changes are not published.</p></div></div>
+        <ol id="incident-timeline" class="incident-timeline"></ol>
+    </section>
     <section class="dashboard-panel">
         <div class="panel-heading"><div><p class="eyebrow">Incident discussion</p><h2>Chat</h2><p class="subtitle">Keep response notes and follow-up context with the incident.</p></div></div>
         <div id="incident-comments" class="incident-comments"></div>
@@ -112,6 +119,64 @@ function updateRetainVisibility() {
     const status = document.querySelector('[name="status"]');
     const field = document.getElementById("retain-field");
     if (field) field.hidden = status?.value !== "Resolved";
+}
+function formatTimelineDate(value) {
+    const raw = String(value || "").trim();
+    if (!raw) return "";
+    const normalized = raw.includes("T") || raw.includes(" ") ? raw.replace(" ", "T") : `${raw}T00:00:00Z`;
+    const parsed = new Date(normalized.endsWith("Z") || /[+-]\d\d:\d\d$/.test(normalized) ? normalized : `${normalized}Z`);
+    if (Number.isNaN(parsed.getTime())) return raw;
+    return parsed.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC", timeZoneName: "short" });
+}
+function timelineStamp(incident, preferUpdated) {
+    if (preferUpdated && incident.updated_at) return incident.updated_at;
+    return incident.created_at || incident.date || "";
+}
+function renderTimeline(incident) {
+    const target = document.getElementById("incident-timeline");
+    target.replaceChildren();
+    const events = [];
+    events.push({
+        when: timelineStamp(incident, false),
+        title: "Reported",
+        detail: "The incident was added to the public register.",
+    });
+    const created = String(incident.created_at || "");
+    const updated = String(incident.updated_at || "");
+    if (updated && updated !== created) {
+        events.push({
+            when: updated,
+            title: "Record updated",
+            detail: `Latest public record update. Current status is ${incident.status || "unknown"}. Current severity is ${incident.severity || "unknown"}.`,
+        });
+    }
+    if (incident.status === "Resolved") {
+        events.push({
+            when: timelineStamp(incident, true),
+            title: "Resolved",
+            detail: "The incident record is currently marked resolved. The public record does not include a separate resolution time.",
+        });
+    } else if (incident.status === "Partially resolved") {
+        events.push({
+            when: timelineStamp(incident, true),
+            title: "Partially resolved",
+            detail: "The incident record is currently marked partially resolved. The public record does not include a separate status-change time.",
+        });
+    }
+    events.forEach((event) => {
+        const item = document.createElement("li");
+        const time = document.createElement("time");
+        time.dateTime = String(event.when || "");
+        time.textContent = formatTimelineDate(event.when) || "Date unavailable";
+        const body = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = event.title;
+        const detail = document.createElement("p");
+        detail.textContent = event.detail;
+        body.append(title, detail);
+        item.append(time, body);
+        target.append(item);
+    });
 }
 function renderComments(comments) {
     const target = document.getElementById("incident-comments");
@@ -171,6 +236,7 @@ async function loadIncident() {
         document.getElementById("incident-summary").textContent = currentIncident.summary;
         document.getElementById("incident-surface").textContent = currentIncident.surface;
         document.getElementById("incident-status").textContent = statusLabel(currentIncident.status);
+        renderTimeline(currentIncident);
         const badge = document.getElementById("incident-badge");
         badge.className = currentIncident.status === "Resolved"
             ? "status-resolved"

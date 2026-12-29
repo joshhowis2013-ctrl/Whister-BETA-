@@ -1,0 +1,74 @@
+name: Delete closed PR branch
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: write
+
+jobs:
+  delete-head-branch:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete the pull request head branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${HEAD_REF}" ]; then
+            echo "No head branch on this pull request."
+            exit 0
+          fi
+
+          case "${HEAD_REF}" in
+            main|master|"${DEFAULT_BRANCH}")
+              echo "Refusing to delete default branch '${HEAD_REF}'."
+              exit 0
+              ;;
+          esac
+
+          encoded_ref="$(python3 -c 'import os, urllib.parse; print(urllib.parse.quote(os.environ["HEAD_REF"], safe=""))')"
+
+          set +e
+          branch_json="$(gh api "repos/${REPO}/branches/${encoded_ref}" 2>/tmp/branch-lookup.err)"
+          lookup_status=$?
+          set -e
+
+          if [ "${lookup_status}" -ne 0 ]; then
+            if grep -Eqi 'HTTP 404|Not Found|Branch not found' /tmp/branch-lookup.err; then
+              echo "Branch '${HEAD_REF}' is already gone."
+              exit 0
+            fi
+            cat /tmp/branch-lookup.err
+            exit "${lookup_status}"
+          fi
+
+          protected="$(python3 -c 'import json,sys; print("true" if json.load(sys.stdin).get("protected") else "false")' <<<"${branch_json}")"
+          if [ "${protected}" = "true" ]; then
+            echo "Refusing to delete protected branch '${HEAD_REF}'."
+            exit 0
+          fi
+
+          set +e
+          gh api -X DELETE "repos/${REPO}/git/refs/heads/${HEAD_REF}" >/tmp/branch-delete.out 2>/tmp/branch-delete.err
+          delete_status=$?
+          set -e
+
+          if [ "${delete_status}" -eq 0 ]; then
+            echo "Deleted branch '${HEAD_REF}'."
+            exit 0
+          fi
+
+          if grep -Eqi 'HTTP 404|HTTP 422|Not Found|Reference does not exist' /tmp/branch-delete.err /tmp/branch-delete.out; then
+            echo "Branch '${HEAD_REF}' is already gone."
+            exit 0
+          fi
+
+          cat /tmp/branch-delete.err /tmp/branch-delete.out
+          exit "${delete_status}"

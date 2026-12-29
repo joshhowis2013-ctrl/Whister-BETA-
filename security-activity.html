@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080b12">
+    <title>Activity · Whister Security</title>
+    <link rel="icon" href="whister-logo.png">
+    <link rel="alternate" type="application/rss+xml" title="Whister Security incidents" href="security-feed.xml">
+    <link rel="stylesheet" href="security.css">
+</head>
+<body>
+<div class="security-shell">
+    <aside class="security-sidebar">
+        <a class="security-brand" href="index.html"><span class="security-brand-mark"><img src="whister-logo.png" alt=""></span><span><strong>WHISTER</strong><small>Security center</small></span></a>
+        <div class="sidebar-label">Workspace</div>
+        <nav class="security-nav" aria-label="Security dashboard">
+            <a href="account.html"><span>◎</span>Your account</a>
+            <a href="security.html"><span>▦</span>Overview</a>
+            <a href="security-analytics.html"><span>◒</span>Analytics</a>
+            <a href="security-incidents.html"><span>!</span>Incident log</a>
+            <a href="security-controls.html"><span>✓</span>Update controls</a>
+            <a class="active" href="security-activity.html"><span>▣</span>Activity</a><a href="account.html?section=contributions"><span>▤</span>Your contributions</a>
+            <a href="security-next-steps.html"><span>→</span>Next steps</a>
+        </nav>
+        <div class="sidebar-label">Whister</div>
+        <nav class="security-nav"><a href="index.html"><span>⌂</span>Back to website</a><a href="blog/index.html"><span>◫</span>Read the blog</a></nav>
+        <div class="sidebar-footer"><span class="status-dot"></span><div><strong>Monitoring active</strong><small>Security work log</small></div></div>
+    </aside>
+    <main class="security-main">
+        <header class="security-topbar">
+            <div>
+                <p class="eyebrow">Workspace / Activity</p>
+                <h1>Security work</h1>
+                <p class="subtitle">Fixes, merged pull requests, branch protection, and incident outcomes.</p>
+            </div>
+            <div class="topbar-actions">
+                <a href="security-feed.xml" class="outline-button">RSS feed</a>
+                <a href="security.html" class="outline-button">← Overview</a>
+            </div>
+        </header>
+        <section class="activity-counts" aria-label="Security work counts">
+            <article class="metric-card"><span class="metric-label">Open incidents</span><strong id="activity-open">—</strong><span id="activity-partial" class="metric-foot">Live register</span></article>
+            <article class="metric-card"><span class="metric-label">Resolved incidents</span><strong id="activity-resolved">—</strong><span class="metric-foot">Live register</span></article>
+            <article class="metric-card"><span class="metric-label">Fixes merged</span><strong id="activity-fixes">—</strong><span class="metric-foot">Named security fixes</span></article>
+            <article class="metric-card"><span class="metric-label">Rulesets active</span><strong id="activity-rulesets">—</strong><span class="metric-foot">Default branches</span></article>
+        </section>
+        <section class="dashboard-panel">
+            <div class="panel-heading"><div><p class="eyebrow">Completed work</p><h2>What has been done</h2></div></div>
+            <p id="activity-source" class="activity-source">Loading live incident and pull request data…</p>
+            <ol id="activity-list" class="activity-list"></ol>
+        </section>
+    </main>
+</div>
+<script>
+const INCIDENTS_API = "https://security-api.whisterbrowser.com/public/incidents";
+const FEATURED = [
+    { repo: "Whister-BETA-", number: 7, title: "BETA XSS fix", date: "2026-12-29T13:05:35Z" },
+    { repo: "Whister-Browser-Patches-", number: 7, title: "Patches uBlock 1.78.2", date: "2026-12-29T10:13:34Z" },
+    { repo: "Whister-Browser-Patches-", number: 8, title: "Patches medium fixes", date: "2026-12-29T10:33:59Z" },
+    { repo: "Whister-Browser-Patches-", number: 9, title: "Actions bump: checkout", date: "2026-12-29T13:05:40Z" },
+    { repo: "Whister-Browser-Patches-", number: 10, title: "Actions bump: setup-dotnet", date: "2026-12-29T13:05:49Z" },
+    { repo: "Whister-Browser-Patches-", number: 11, title: "Actions bump: upload-artifact", date: "2026-12-29T13:05:53Z" },
+    { repo: "Whister-Browser-Patches-", number: 17, title: "Dependabot config", date: "2026-12-29T13:09:50Z" },
+    { repo: "Whister-BETA-", number: 8, title: "BETA sidebar fix", date: "2026-12-29T13:11:51Z" },
+    { repo: "Whister-BETA-", number: 9, title: "BETA restore", date: "2026-12-29T13:29:17Z" },
+];
+const FALLBACK_RULESETS = [
+    { repo: "Whister-BETA-", name: "Protect default branch", date: "2026-12-29T10:26:30Z", href: "https://github.com/joshhowis2013-ctrl/Whister-BETA-/rules/30784097" },
+    { repo: "Whister-Browser-Patches-", name: "Protect default branch", date: "2026-12-29T10:26:25Z", href: "https://github.com/joshhowis2013-ctrl/Whister-Browser-Patches-/rules/30784090" },
+];
+const FALLBACK_INCIDENTS = [
+    { title: "DOM cross-site scripting (XSS) on the Whister security page", status: "Resolved", date: "2026-12-29", slug: "2026-12-29-dom-cross-site-scripting-xss-on-the-whister-security-page-3c9ccb06" },
+    { title: "Default branches were unprotected", status: "Resolved", date: "2026-12-29", slug: "2026-12-29-default-branches-were-unprotected-6e15fdf6" },
+    { title: "Browser update flow accepts unsigned manifests", status: "Partially resolved", date: "2026-12-20", slug: "2026-12-20-browser-update-manifest-signature-bypass-b141454c" },
+    { title: "Signed update flow lacks anti-rollback protection", status: "Open", date: "2026-12-20", slug: "2026-12-20-update-rollback-protection-missing-1eda4197" },
+];
+
+function formatDay(value) {
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) return String(value || "");
+    return parsed.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+function addItem(list, when, title, detail, href) {
+    const item = document.createElement("li");
+    const time = document.createElement("time");
+    time.dateTime = when || "";
+    time.textContent = formatDay(when);
+    const body = document.createElement("div");
+    const heading = document.createElement("strong");
+    if (href) {
+        const link = document.createElement("a");
+        link.href = href;
+        link.textContent = title;
+        heading.append(link);
+    } else {
+        heading.textContent = title;
+    }
+    const small = document.createElement("small");
+    small.textContent = detail;
+    body.append(heading, small);
+    item.append(time, body);
+    list.append(item);
+}
+
+async function readJson(url) {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 8000);
+    try {
+        const response = await fetch(url, { headers: { Accept: "application/json" }, signal: controller.signal });
+        if (!response.ok) throw new Error("Request failed");
+        return await response.json();
+    } finally {
+        window.clearTimeout(timer);
+    }
+}
+
+async function loadActivity() {
+    const source = document.getElementById("activity-source");
+    const list = document.getElementById("activity-list");
+    let incidents = FALLBACK_INCIDENTS;
+    let incidentLive = false;
+    const pullsLive = {};
+    let rulesLive = false;
+    const merged = new Map();
+
+    try {
+        const payload = await readJson(INCIDENTS_API);
+        if (Array.isArray(payload.incidents)) {
+            incidents = payload.incidents;
+            incidentLive = true;
+        }
+    } catch {}
+
+    for (const repo of ["Whister-BETA-", "Whister-Browser-Patches-"]) {
+        try {
+            const pulls = await readJson(`https://api.github.com/repos/joshhowis2013-ctrl/${repo}/pulls?state=closed&per_page=100`);
+            pulls.filter((pull) => pull.merged_at).forEach((pull) => {
+                merged.set(`${repo}#${pull.number}`, pull);
+            });
+            pullsLive[repo] = true;
+        } catch {
+            pullsLive[repo] = false;
+        }
+    }
+
+    let rulesets = FALLBACK_RULESETS;
+    try {
+        const liveRules = [];
+        for (const repo of ["Whister-BETA-", "Whister-Browser-Patches-"]) {
+            const rows = await readJson(`https://api.github.com/repos/joshhowis2013-ctrl/${repo}/rulesets`);
+            rows.forEach((row) => liveRules.push({
+                repo,
+                name: row.name,
+                date: row.created_at,
+                href: row._links?.html?.href || `https://github.com/joshhowis2013-ctrl/${repo}/rules`,
+                enforcement: row.enforcement,
+            }));
+        }
+        rulesets = liveRules;
+        rulesLive = true;
+    } catch {}
+
+    const openCount = incidents.filter((incident) => incident.status === "Open").length;
+    const partialCount = incidents.filter((incident) => incident.status === "Partially resolved").length;
+    const resolvedCount = incidents.filter((incident) => incident.status === "Resolved").length;
+    const mergedFixes = FEATURED.filter((item) => !pullsLive[item.repo] || merged.has(`${item.repo}#${item.number}`)).length;
+    document.getElementById("activity-open").textContent = String(openCount);
+    document.getElementById("activity-partial").textContent = `${partialCount} partially resolved`;
+    document.getElementById("activity-resolved").textContent = String(resolvedCount);
+    document.getElementById("activity-fixes").textContent = String(mergedFixes);
+    document.getElementById("activity-rulesets").textContent = String(rulesets.filter((ruleset) => !ruleset.enforcement || ruleset.enforcement === "active").length);
+
+    const rows = [];
+    FEATURED.forEach((item) => {
+        const live = merged.get(`${item.repo}#${item.number}`);
+        rows.push({
+            when: live?.merged_at || item.date,
+            title: `${item.title} · ${item.repo} #${item.number}`,
+            detail: live ? live.title : "Merged security fix",
+            href: live?.html_url || `https://github.com/joshhowis2013-ctrl/${item.repo}/pull/${item.number}`,
+        });
+    });
+    rulesets.forEach((ruleset) => {
+        rows.push({
+            when: ruleset.date,
+            title: `${ruleset.name} · ${ruleset.repo}`,
+            detail: `Branch ruleset${ruleset.enforcement ? ` · ${ruleset.enforcement}` : " · active"}`,
+            href: ruleset.href,
+        });
+    });
+    incidents.forEach((incident) => {
+        const slug = incident.slug || "";
+        rows.push({
+            when: incident.updated_at || incident.created_at || incident.date,
+            title: incident.title,
+            detail: incident.status === "Resolved" ? "Incident logged and resolved" : `Incident logged · ${incident.status}`,
+            href: slug ? `security-incident.html?incident=${encodeURIComponent(slug)}` : "security-incidents.html",
+        });
+    });
+    rows.sort((a, b) => String(b.when).localeCompare(String(a.when)));
+    list.replaceChildren();
+    rows.forEach((row) => addItem(list, row.when, row.title, row.detail, row.href));
+
+    const parts = [
+        incidentLive ? "Incidents are live from the public register." : "Incident list is the saved fallback.",
+        Object.values(pullsLive).every(Boolean) ? "Pull request titles and merge dates are live from GitHub." : "Some pull request titles and dates use the saved fallback.",
+        rulesLive ? "Rulesets are live from GitHub." : "Ruleset entries use the saved fallback.",
+    ];
+    source.textContent = parts.join(" ");
+}
+
+loadActivity();
+</script>
+</body>
+</html>
