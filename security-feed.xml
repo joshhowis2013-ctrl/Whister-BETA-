@@ -5,7 +5,15 @@
     <link>https://whisterbeta.whisterbrowser.com/security-incidents.html</link>
     <description>Public Whister security incidents, including severity, status, and summary.</description>
     <language>en</language>
-    <lastBuildDate>Tue, 29 Dec 2026 17:31:38 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 18:25:30 +0000</lastBuildDate>
+    <item>
+      <title>Production site serves deploy config and repository files</title>
+      <link>https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-29-production-site-serves-deploy-config-and-repository-files-a4cd2956</link>
+      <guid isPermaLink="true">https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-29-production-site-serves-deploy-config-and-repository-files-a4cd2956</guid>
+      <pubDate>Tue, 29 Dec 2026 18:20:55 +0000</pubDate>
+      <category>LOW</category>
+      <description>Severity: LOW. Status: Open. Since about 29 Dec 2026, the production whisterbeta Worker serves non-site repository files as public static assets, including wrangler.jsonc (Worker name, assets directory, compatibility date; no secrets), .gitignore, README.md, .github/workflows/*.yml, scripts/, apps/, prompts/, chromium/ and a 23 MB blog/Untitled-1.psd. .git and .env return 404. No credentials are exposed. Fix planned: deploy only site files or add .assetsignore rules to the production build.</description>
+    </item>
     <item>
       <title>Preview build exposed Whister-BETA- Git metadata</title>
       <link>https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-29-preview-build-exposed-whister-beta-git-metadata-7efc76a0</link>
