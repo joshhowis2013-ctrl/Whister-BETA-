@@ -37,6 +37,8 @@ plugin_vm
 plugin_vm/**
 
 # Docs and large source artifacts
+docs
+docs/**
 README.md
 **/README.md
 *.psd
