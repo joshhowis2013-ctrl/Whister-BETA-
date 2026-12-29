@@ -6,6 +6,8 @@ from __future__ import annotations
 import json
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
@@ -19,6 +21,11 @@ API = "https://security-api.whisterbrowser.com/public/incidents"
 SITE = "https://whisterbeta.whisterbrowser.com"
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "security-feed.xml"
+FETCH_ATTEMPTS = 3
+
+
+class FeedUnavailable(Exception):
+    """The public incident register could not be read."""
 
 
 def rfc822(value: object) -> str:
@@ -34,17 +41,62 @@ def rfc822(value: object) -> str:
     return format_datetime(parsed.astimezone(timezone.utc))
 
 
+def describe_http_error(error: urllib.error.HTTPError) -> str:
+    content_type = ""
+    if error.headers:
+        content_type = error.headers.get("content-type") or ""
+    mitigated = ""
+    if error.headers:
+        mitigated = error.headers.get("cf-mitigated") or ""
+    detail = f"HTTP {error.code}"
+    if content_type:
+        detail += f" ({content_type})"
+    if mitigated:
+        detail += f", cf-mitigated={mitigated}"
+    return detail
+
+
+def read_remote_payload() -> object:
+    last_error = "Incident API was unreachable."
+    for attempt in range(1, FETCH_ATTEMPTS + 1):
+        request = urllib.request.Request(
+            API,
+            headers={
+                "User-Agent": "WhisterSecurityFeed/1.0",
+                "Accept": "application/json",
+            },
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                status = response.status
+                content_type = response.headers.get("content-type") or ""
+                body = response.read()
+        except urllib.error.HTTPError as error:
+            last_error = describe_http_error(error)
+            print(f"Attempt {attempt}/{FETCH_ATTEMPTS} failed: {last_error}", file=sys.stderr)
+        except (urllib.error.URLError, TimeoutError, OSError) as error:
+            last_error = f"{type(error).__name__}: {error}"
+            print(f"Attempt {attempt}/{FETCH_ATTEMPTS} failed: {last_error}", file=sys.stderr)
+        else:
+            if status != 200 or "application/json" not in content_type:
+                last_error = f"HTTP {status} ({content_type or 'unknown content type'})"
+                print(f"Attempt {attempt}/{FETCH_ATTEMPTS} failed: {last_error}", file=sys.stderr)
+            else:
+                try:
+                    return json.loads(body.decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError) as error:
+                    raise SystemExit(f"Incident API returned malformed JSON: {error}") from error
+        if attempt < FETCH_ATTEMPTS:
+            time.sleep(2 ** (attempt - 1))
+    raise FeedUnavailable(last_error)
+
+
 def fetch_incidents() -> list[dict]:
     source = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     if source:
         payload = json.loads(source.read_text(encoding="utf-8"))
     else:
-        request = urllib.request.Request(
-            API,
-            headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"},
-        )
-        with urllib.request.urlopen(request, timeout=30) as response:
-            payload = json.loads(response.read().decode("utf-8"))
+        payload = read_remote_payload()
     if not isinstance(payload, dict) or not isinstance(payload.get("incidents"), list):
         raise SystemExit("Incident API did not return an incidents list.")
     return payload["incidents"]
@@ -81,7 +133,11 @@ def item_xml(incident: dict) -> str:
 
 
 def main() -> None:
-    incidents = fetch_incidents()
+    try:
+        incidents = fetch_incidents()
+    except FeedUnavailable as error:
+        print(f"Warning: public incident register unavailable ({error}). Leaving the existing feed unchanged.")
+        raise SystemExit(0) from error
     items = "\n".join(item_xml(incident) for incident in incidents)
     built = format_datetime(datetime.now(timezone.utc))
     if OUTPUT.exists():
