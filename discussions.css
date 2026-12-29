@@ -10,7 +10,10 @@
 .discussions-aurora .one { left: -8vw; top: -10vw; background: #2563eb; }
 .discussions-aurora .two { right: -10vw; top: 18vh; background: #0ea5e9; animation-duration: 22s; }
 .discussions-aurora .three { left: 28vw; bottom: -18vw; background: #1d4ed8; animation-duration: 26s; }
-.discussions-banner .discussions-aurora span { width: 220px; height: 220px; filter: blur(28px); }
+.discussions-banner .discussions-aurora span { width: 280px; height: 280px; filter: blur(28px); opacity: .8; }
+.discussions-banner .discussions-aurora .one { left: -70px; top: -90px; }
+.discussions-banner .discussions-aurora .two { right: -40px; top: -20px; }
+.discussions-banner .discussions-aurora .three { left: 38%; bottom: -120px; }
 @keyframes discussions-drift {
   from { transform: translate3d(0, 0, 0) scale(1); }
   to { transform: translate3d(4vw, -3vh, 0) scale(1.08); }
