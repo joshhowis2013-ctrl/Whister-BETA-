@@ -59,13 +59,13 @@ code { padding: 2px 7px; border-radius: 6px; background: var(--surface-2); color
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid rgba(35, 38, 58, .7);
 }
-.nav-left { display: flex; align-items: center; gap: 28px; min-width: 0; }
+.nav-left { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .logo { display: flex; align-items: center; }
 .logo a { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 800; font-size: 18px; letter-spacing: -.02em; }
 .logo img { display: block; width: 30px; height: 30px; border-radius: 8px; }
 .nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .nav-links a {
-  padding: 7px 13px;
+  padding: 7px 9px;
   border-radius: 999px;
   color: var(--muted);
   font-size: 14px;
