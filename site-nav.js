@@ -42,5 +42,9 @@
     }
   });
 
-  if (host) host.appendChild(button);
+  if (host) {
+    var actions = host.querySelector(":scope > .nav-actions, :scope > .nav-right");
+    if (actions) host.insertBefore(button, actions);
+    else host.appendChild(button);
+  }
 })();
