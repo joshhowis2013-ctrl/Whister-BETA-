@@ -17,6 +17,7 @@ LATEST = ROOT / "releases" / "latest.json"
 VERSION_RE = re.compile(r"^[0-9.]+$")
 SHA_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 ALLOWED_PREFIXES = (
+    "https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/download/",
     "https://github.com/joshhowis2013-ctrl/Whister-Browser-Patches-/releases/download/",
     "https://beta-updates.whisterbrowser.com/",
 )

@@ -3,6 +3,8 @@ name: Update download links
 on:
   repository_dispatch:
     types: [whister-release-published]
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       version:
@@ -58,6 +60,7 @@ concurrency:
 
 jobs:
   update:
+    if: ${{ github.event_name != 'release' || github.event.release.draft == false }}
     runs-on: ubuntu-latest
     steps:
       - name: Create the whister-releases app token when secrets exist
@@ -71,27 +74,32 @@ jobs:
       - name: Check out the target branch
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event_name == 'repository_dispatch' && 'main' || github.ref }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || 'main' }}
           token: ${{ steps.app-token.outputs.token || github.token }}
+
+      - name: Build the payload from this repository release
+        id: release-payload
+        if: ${{ github.event_name == 'release' }}
+        run: python3 scripts/payload-from-release.py
 
       - name: Validate the payload and verify the installer
         env:
-          RELEASE_VERSION: ${{ github.event.client_payload.version || inputs.version }}
-          RELEASE_TAG: ${{ github.event.client_payload.tag || inputs.tag }}
-          RELEASE_NAME: ${{ github.event.client_payload.name || inputs.name }}
-          RELEASE_CHANNEL: ${{ github.event.client_payload.channel || inputs.channel }}
-          RELEASE_PRERELEASE: ${{ github.event.client_payload.prerelease || inputs.prerelease }}
-          RELEASE_WINDOWS_URL: ${{ github.event.client_payload.windows_installer_url || inputs.windows_installer_url }}
-          RELEASE_SHA256: ${{ github.event.client_payload.windows_installer_sha256 || inputs.windows_installer_sha256 }}
-          RELEASE_SIZE: ${{ github.event.client_payload.windows_installer_size || inputs.windows_installer_size }}
-          RELEASE_MACOS_URL: ${{ github.event.client_payload.macos_installer_url || inputs.macos_installer_url }}
-          RELEASE_URL: ${{ github.event.client_payload.release_url || inputs.release_url }}
-          RELEASE_PUBLISHED_AT: ${{ github.event.client_payload.published_at || inputs.published_at }}
+          RELEASE_VERSION: ${{ steps.release-payload.outputs.version || github.event.client_payload.version || inputs.version }}
+          RELEASE_TAG: ${{ steps.release-payload.outputs.tag || github.event.client_payload.tag || inputs.tag }}
+          RELEASE_NAME: ${{ steps.release-payload.outputs.name || github.event.client_payload.name || inputs.name }}
+          RELEASE_CHANNEL: ${{ steps.release-payload.outputs.channel || github.event.client_payload.channel || inputs.channel }}
+          RELEASE_PRERELEASE: ${{ steps.release-payload.outputs.prerelease || github.event.client_payload.prerelease || inputs.prerelease }}
+          RELEASE_WINDOWS_URL: ${{ steps.release-payload.outputs.windows_installer_url || github.event.client_payload.windows_installer_url || inputs.windows_installer_url }}
+          RELEASE_SHA256: ${{ steps.release-payload.outputs.windows_installer_sha256 || github.event.client_payload.windows_installer_sha256 || inputs.windows_installer_sha256 }}
+          RELEASE_SIZE: ${{ steps.release-payload.outputs.windows_installer_size || github.event.client_payload.windows_installer_size || inputs.windows_installer_size }}
+          RELEASE_MACOS_URL: ${{ steps.release-payload.outputs.macos_installer_url || github.event.client_payload.macos_installer_url || inputs.macos_installer_url }}
+          RELEASE_URL: ${{ steps.release-payload.outputs.release_url || github.event.client_payload.release_url || inputs.release_url }}
+          RELEASE_PUBLISHED_AT: ${{ steps.release-payload.outputs.published_at || github.event.client_payload.published_at || inputs.published_at }}
           RELEASE_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.apply != true && 'true' || 'false' }}
         run: python3 scripts/update-download-links.py
 
       - name: Commit the verified download links
-        if: ${{ github.event_name == 'repository_dispatch' || inputs.apply == true }}
+        if: ${{ github.event_name == 'repository_dispatch' || github.event_name == 'release' || inputs.apply == true }}
         env:
           APP_TOKEN_CREATED: ${{ steps.app-token.outcome }}
         run: |
@@ -110,8 +118,8 @@ jobs:
           fi
           git add releases/latest.json
           git commit -m "Update download links for the published Whister release"
-          if [ "${GITHUB_EVENT_NAME}" = "repository_dispatch" ]; then
-            git push origin HEAD:main
-          else
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
             git push
+          else
+            git push origin HEAD:main
           fi

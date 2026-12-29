@@ -10,11 +10,31 @@ document.addEventListener("DOMContentLoaded", () => {
     const platform = navigator.userAgentData?.platform || navigator.platform || "";
     const lowPlatform = platform.toLowerCase();
 
+    const releasesPage = "https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases";
     const targets = {
-        win: { text: "For Windows 10 or 11", link: "https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/download/beta-3/WhisterAnimatedSetup-160.0.8157.0.exe", card: "card-windows" },
-        mac: { text: "For macOS 11 or later", link: "https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/download/Release/WhisterGUIInstaller.dmg", card: "card-macos" },
-        lin: { text: "For Linux (64-bit)", link: "https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/download/Release/WhisterGUIInstaller.deb", card: "card-linux" }
+        win: { text: "For Windows 10 or 11", link: "https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/download/4.0/WhisterAnimatedSetup-160.0.8171.2.exe", card: "card-windows" },
+        mac: { text: "macOS build coming soon", link: releasesPage, card: "card-macos" },
+        lin: { text: "Linux build coming soon", link: releasesPage, card: "card-linux" }
     };
+
+    function allowedWindowsUrl(url) {
+        return typeof url === "string" && (
+            url.startsWith("https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/download/") ||
+            url.startsWith("https://github.com/joshhowis2013-ctrl/Whister-Browser-Patches-/releases/download/") ||
+            url.startsWith("https://beta-updates.whisterbrowser.com/")
+        );
+    }
+
+    fetch("/releases/latest.json", { cache: "no-store" })
+        .then((response) => response.ok ? response.json() : null)
+        .then((data) => {
+            const release = data && (data.beta || data.stable);
+            if (release && allowedWindowsUrl(release.windows_installer_url)) {
+                targets.win.link = release.windows_installer_url;
+                if (detected === targets.win) mainBtn.href = targets.win.link;
+            }
+        })
+        .catch(() => {});
 
     let detected = null;
     if (lowPlatform.includes('win')) detected = targets.win;

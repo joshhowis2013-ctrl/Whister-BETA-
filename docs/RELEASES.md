@@ -13,14 +13,18 @@ The beta channel is seeded from the current public release:
 - Size `263000178` bytes
 - macOS installer: none
 
-The browser reads that seeded URL. New automated releases must use one of these prefixes:
+Allowed installer URLs:
 
+- `https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/download/`
 - `https://github.com/joshhowis2013-ctrl/Whister-Browser-Patches-/releases/download/`
 - `https://beta-updates.whisterbrowser.com/`
 
 ## Publishing a release
 
-`Whister-Browser-Patches-` publishes a release. The `whister-releases` GitHub App sends a `repository_dispatch` to this repository with event type `whister-release-published`.
+There are two update paths:
+
+1. `Whister-Browser-Patches-` publishes a release, and the `whister-releases` GitHub App sends a `repository_dispatch` to this repository with event type `whister-release-published`.
+2. A non-draft release is published on `Whister-BETA-` itself. The workflow finds the single `WhisterAnimatedSetup-*.exe` asset and builds the same payload from that release.
 
 `.github/workflows/update-download-links.yml` then:
 
@@ -31,13 +35,13 @@ The browser reads that seeded URL. New automated releases must use one of these 
 5. Skips a prerelease when the channel is `stable`.
 6. Commits to `main` as `whister-releases[bot]` when `WHISTER_RELEASES_APP_ID` and `WHISTER_RELEASES_PRIVATE_KEY` are set. Otherwise it falls back to `GITHUB_TOKEN`.
 
-A prerelease can still update the beta entry. macOS stays "coming soon" while `macos_installer_url` is null.
+A release whose name or tag contains `beta`, or that is marked prerelease, updates the beta entry. macOS stays "coming soon" while `macos_installer_url` is null.
 
 ## Manual test
 
 `workflow_dispatch` on this workflow defaults to a dry run. It validates the payload and downloads the installer, and it commits only when `apply` is true.
 
-Until this workflow exists on `main`, GitHub will not offer that manual run. A local dry run:
+Until this workflow exists on `main`, GitHub will not offer that manual run. A local dry run against the current release:
 
 ```bash
 RELEASE_VERSION=4.0 \
@@ -45,17 +49,15 @@ RELEASE_TAG=4.0 \
 RELEASE_NAME='Whister browser 2.0 beta 4' \
 RELEASE_CHANNEL=beta \
 RELEASE_PRERELEASE=false \
-RELEASE_WINDOWS_URL='https://github.com/joshhowis2013-ctrl/Whister-Browser-Patches-/releases/download/4.0/WhisterAnimatedSetup-160.0.8171.2.exe' \
+RELEASE_WINDOWS_URL='https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/download/4.0/WhisterAnimatedSetup-160.0.8171.2.exe' \
 RELEASE_SHA256=df59c7a62f38ea2fc433b98b12f45113e3c0aab731df32b2f0685c4680a3d2cb \
 RELEASE_SIZE=263000178 \
 RELEASE_MACOS_URL='' \
-RELEASE_URL='https://github.com/joshhowis2013-ctrl/Whister-Browser-Patches-/releases/tag/4.0' \
+RELEASE_URL='https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/tag/4.0' \
 RELEASE_PUBLISHED_AT='2026-12-22T13:23:50Z' \
 RELEASE_DRY_RUN=true \
 python3 scripts/update-download-links.py
 ```
-
-That sample URL is allowlisted, but it will fail the download until the patches repository publishes that asset. Use it to confirm validation and the failure path. The seeded `releases/latest.json` was checked against the current Whister-BETA installer.
 
 ## Repository setup
 
