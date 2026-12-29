@@ -9,6 +9,21 @@
     <link rel="icon" type="image/png" href="../whister-logo.png">
     <link rel="stylesheet" href="../whister.css?v=4">
     <link rel="stylesheet" href="../ie.css?v=3">
+    <style>
+        .security-update-card { animation: security-card-enter 1s cubic-bezier(.2,.8,.2,1) both; }
+        .security-update-card .blog-image-wrapper { isolation: isolate; }
+        .security-update-card .blog-image-wrapper::before { content: ""; position: absolute; z-index: -1; inset: 0; background: repeating-linear-gradient(90deg,transparent 0 42px,rgba(147,197,253,.08) 43px,transparent 44px); animation: security-grid-breathe 5s ease-in-out infinite; }
+        .security-update-card .security-card-eyebrow { display: block; color: #bfdbfe; font: 700 11px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing: .14em; }
+        .security-update-card .security-card-word { display: block; width: max-content; min-width: 1ch; max-width: 100%; overflow: hidden; color: #f8fafc; font-size: clamp(24px,4vw,38px); line-height: .98; letter-spacing: -.06em; white-space: nowrap; border-right: 3px solid #60a5fa; }
+        .security-update-card .security-card-sub { display: block; margin-top: 12px; color: #cbd5e1; opacity: 0; }
+        .security-update-card.is-animated .blog-card-content { opacity: 0; transform: translateY(24px); }
+        .security-update-card.revealed .blog-card-content { animation: security-blog-appear .8s cubic-bezier(.2,.8,.2,1) both; }
+        @keyframes security-card-enter { from { opacity: 0; transform: perspective(900px) rotateX(12deg) translateY(28px); clip-path: inset(0 0 100% 0); } to { opacity: 1; transform: none; clip-path: inset(0); } }
+        @keyframes security-grid-breathe { 0%,100% { transform: translateX(0); opacity: .35; } 50% { transform: translateX(22px); opacity: .9; } }
+        @keyframes security-caret { 50% { border-color: transparent; } }
+        @keyframes security-blog-appear { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+        @media (prefers-reduced-motion: reduce) { .security-update-card, .security-update-card .blog-image-wrapper::before, .security-update-card .security-card-word, .security-update-card .security-card-sub, .security-update-card .blog-card-content { animation: none; opacity: 1; clip-path: none; width: auto; transform: none; } }
+    </style>
     <script src="../whister.js?v=2"></script>
 </head>
 <body>
@@ -33,6 +48,75 @@
         </div>
 
         <div class="blog-grid">
+            <article class="blog-card">
+                <div class="blog-image-wrapper" style="background:radial-gradient(circle at 50% 18%,rgba(253,230,138,.5),transparent 24%),radial-gradient(circle at 18% 82%,rgba(74,222,128,.38),transparent 34%),linear-gradient(145deg,#082f29,#7f1d1d);">
+                    <div style="max-width:300px;">
+                        <span class="fx fx-eyebrow" style="--d:0s;color:#fef3c7;">A holiday message</span>
+                        <strong class="fx fx-head" style="--d:.15s;">Merry</strong>
+                        <strong class="fx fx-head" style="--d:.3s;">Christmas!</strong>
+                        <span class="fx fx-sub" style="--d:.5s;">Warm wishes from Whister</span>
+                    </div>
+                </div>
+                <div class="blog-card-content">
+                    <time class="blog-date" datetime="2026-12-25">December 25, 2026</time>
+                    <h2 class="blog-title">Merry Christmas from Whister</h2>
+                    <p class="blog-excerpt">A holiday thank-you and warm wishes to everyone in the Whister community.</p>
+                    <a href="merry-christmas-2026.html" class="btn-read-article">Read our message</a>
+                </div>
+            </article>
+
+            <article class="blog-card">
+                <div class="blog-image-wrapper" style="background:radial-gradient(circle at 78% 18%,rgba(96,165,250,.42),transparent 42%),linear-gradient(145deg,#0b1424,#17375e);">
+                    <div style="max-width:300px;">
+                        <span class="fx fx-eyebrow" style="--d:0s;color:#bfdbfe;">Beta 4 release update</span>
+                        <strong class="fx fx-head" style="--d:.15s;">Security</strong>
+                        <strong class="fx fx-head" style="--d:.3s;">fixes</strong>
+                        <span class="fx fx-sub" style="--d:.5s;">Automatic updates remain paused</span>
+                    </div>
+                </div>
+                <div class="blog-card-content">
+                    <time class="blog-date" datetime="2026-12-22">December 22, 2026</time>
+                    <h2 class="blog-title">Whister Beta 4 release</h2>
+                    <p class="blog-excerpt">Beta 4 security fixes, release-integrity improvements, and current status while automatic updates remain paused.</p>
+                    <a href="beta-4-release.html" class="btn-read-article">Read release update</a>
+                </div>
+            </article>
+
+            <article class="blog-card security-update-card">
+                <div class="blog-image-wrapper" style="position:relative;overflow:hidden;background:radial-gradient(circle at 82% 18%,rgba(96,165,250,.5),transparent 23%),radial-gradient(circle at 18% 82%,rgba(248,113,113,.32),transparent 34%),linear-gradient(135deg,#080d1d,#24132d 54%,#102b4b);">
+                    <span style="position:absolute;inset:18px;border:1px solid rgba(147,197,253,.28);border-radius:12px;pointer-events:none;"></span>
+                    <div style="max-width:300px;">
+                        <span class="security-card-eyebrow">SECURITY CENTER / LIVE STATUS</span>
+                        <strong class="security-card-word first" id="security-card-word-one"></strong>
+                        <strong class="security-card-word second" id="security-card-word-two"></strong>
+                        <span class="security-card-sub">Automatic updates paused</span>
+                    </div>
+                </div>
+                <div class="blog-card-content">
+                    <time class="blog-date" datetime="2026-12-21">December 21, 2026</time>
+                    <h2 class="blog-title">Trust first: updates paused</h2>
+                    <p class="blog-excerpt">Automatic updates are temporarily paused while production signing and release validation complete after the critical update-integrity incident.</p>
+                    <a href="security-center-update-2026-12-21.html" class="btn-read-article">Read the update</a>
+                </div>
+            </article>
+
+            <article class="blog-card">
+                <div class="blog-image-wrapper" style="background:radial-gradient(circle at 78% 18%,rgba(248,113,113,.45),transparent 42%),linear-gradient(145deg,#240a0a,#7f1d1d);">
+                    <div style="max-width:300px;">
+                        <span class="fx fx-eyebrow" style="--d:0s;color:#fecaca;">Security incident · CRITICAL</span>
+                        <strong class="fx fx-head" style="--d:.15s;">Update</strong>
+                        <strong class="fx fx-head" style="--d:.3s;">integrity</strong>
+                        <span class="fx fx-sub" style="--d:.5s;">How Whister hardened signed updates</span>
+                    </div>
+                </div>
+                <div class="blog-card-content">
+                    <time class="blog-date" datetime="2026-12-20">December 20, 2026</time>
+                    <h2 class="blog-title">Whister update integrity incident</h2>
+                    <p class="blog-excerpt">We identified and remediated a critical gap in the built-in update flow’s manifest and installer signature verification.</p>
+                    <a href="security-incident-update-manifest-2026-12-20.html" class="btn-read-article">Read incident report</a>
+                </div>
+            </article>
+
             <article class="blog-card">
                 <div class="blog-image-wrapper" style="background:radial-gradient(circle at 78% 18%,rgba(251,146,60,.42),transparent 42%),linear-gradient(145deg,#2a1608,#7c2d12);">
                     <div style="max-width:300px;">
@@ -136,7 +220,7 @@
                 </div>
             </article>
 
-            
+
             <article class="blog-card">
                 <div class="blog-image-wrapper" style="background:radial-gradient(circle at 75% 18%,rgba(34,184,207,.24),transparent 42%),linear-gradient(145deg,#081621,#122638);">
                     <div style="max-width:300px;">
@@ -232,6 +316,48 @@
             </article>
         </div>
     </main>
+
+    <script>
+        (() => {
+            const card = document.querySelector(".security-update-card");
+            const first = document.getElementById("security-card-word-one");
+            const second = document.getElementById("security-card-word-two");
+            const sub = card?.querySelector(".security-card-sub");
+            const content = card?.querySelector(".blog-card-content");
+            if (!card || !first || !second || !sub || !content) return;
+            card.classList.add("is-animated");
+            const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            const finish = () => {
+                first.textContent = "TRUST FIRST";
+                second.textContent = "UPDATES PAUSED.";
+                sub.style.opacity = "1";
+                content.style.opacity = "1";
+                content.style.transform = "none";
+                card.classList.add("revealed");
+            };
+            if (reduced) {
+                finish();
+                return;
+            }
+            const type = (element, text, delay, next) => {
+                setTimeout(() => {
+                    let index = 0;
+                    const step = () => {
+                        element.textContent = text.slice(0, index++);
+                        if (index <= text.length) setTimeout(step, 105);
+                        else next();
+                    };
+                    step();
+                }, delay);
+            };
+            type(first, "TRUST FIRST", 350, () => {
+                type(second, "UPDATES PAUSED.", 300, () => {
+                    sub.style.opacity = "1";
+                    setTimeout(() => card.classList.add("revealed"), 350);
+                });
+            });
+        })();
+    </script>
 
     <footer class="wf-main-footer">
         <div class="wf-footer-copyright" style="margin-top:0;border-top:0;padding-top:0;">

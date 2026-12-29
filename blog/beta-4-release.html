@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Whister Beta 4 release update and security fix summary.">
+    <meta name="theme-color" content="#071426">
+    <title>Whister Beta 4 release</title>
+    <link rel="icon" type="image/png" href="../whister-logo.png">
+    <link rel="stylesheet" href="../whister.css?v=5">
+    <link rel="stylesheet" href="../ie.css?v=3">
+    <style>
+        .beta4-template .article-title { min-height: 1.05em; }
+        .beta4-template .template-typing { display: inline; border-right: 3px solid #60a5fa; animation: beta4-cursor .8s steps(1,end) infinite; }
+        .beta4-template .fix-summary { margin: 30px 0 42px; padding: 22px 24px; border: 1px solid rgba(96,165,250,.42); border-radius: 12px; background: linear-gradient(135deg,rgba(30,64,175,.18),rgba(15,23,42,.7)); }
+        .beta4-template .fix-summary h3 { margin: 0 0 8px; color: #bfdbfe; }
+        .beta4-template .fix-summary p { margin: 0 0 16px; color: #a9bad1; }
+        .beta4-template .fix-summary ul { margin-bottom: 0; }
+        @keyframes beta4-cursor { 50% { border-color: transparent; } }
+        @media (prefers-reduced-motion: reduce) { .beta4-template .template-typing { animation: none; } }
+    </style>
+</head>
+<body class="beta4-template">
+    <header class="navbar">
+        <div class="nav-left">
+            <div class="logo"><a href="../index.html" aria-label="Whister home"><img src="../whister-logo.png" width="30" height="30" alt="">Whister</a></div>
+            <nav class="nav-links" aria-label="Main navigation"><a href="index.html">Blog</a></nav>
+        </div>
+        <a class="nav-cta" href="../index.html#all-platforms">Download</a>
+    </header>
+
+    <main class="article-wrapper">
+        <a href="index.html" class="back-link">&larr; All articles</a>
+        <article>
+            <header>
+                <p class="article-meta"><time datetime="2026-12-22">December 22, 2026</time> · Beta 4 · Version 160.0.8171.2 · Whister Software</p>
+                <h1 class="article-title" aria-label="Whister Beta 4 release"><span class="template-typing" id="beta4-hero-text"></span></h1>
+                <p style="display:inline-block;margin:0 0 28px;padding:8px 13px;border:1px solid #fbbf24;border-radius:999px;background:rgba(251,191,36,.14);color:#fde68a;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">RELEASE UPDATE · AUTOMATIC UPDATES PAUSED</p>
+            </header>
+
+            <div class="article-content">
+                <p><strong>Release note:</strong> Beta 4 includes the security hardening work described below. Automatic updates remain paused while production signing and final release validation are completed.</p>
+
+                <h2>Beta 4 release update</h2>
+                <p>The Beta 4 build is prepared for validation at version <code>160.0.8171.2</code>. It includes adaptive browser controls, update-integrity hardening, and clearer security status reporting.</p>
+
+                <div class="fix-summary">
+                    <h3>Security fix summary</h3>
+                    <p>These are the security and release-integrity changes included in the Beta 4 workstream.</p>
+                    <ul>
+                        <li><strong>Signed manifest verification:</strong> the updater validates the manifest signature before accepting release metadata.</li>
+                        <li><strong>Installer signer verification:</strong> Authenticode validation checks the downloaded Windows installer before launch.</li>
+                        <li><strong>Fail-closed update handling:</strong> invalid, missing, mismatched, or unverifiable checks block installation and record a diagnostic failure.</li>
+                        <li><strong>Paused delivery controls:</strong> Settings clearly shows that automatic updates are paused and disables installer actions until validation is complete.</li>
+                        <li><strong>Security transparency:</strong> the Security Center publishes the incident timeline, current status, release gates, and next steps.</li>
+                    </ul>
+                </div>
+
+                <h2>What&rsquo;s new</h2>
+                <ul>
+                    <li><strong>Dynamic tabs:</strong> the tab strip can adapt to the current tab count instead of reserving space when tabs are hidden.</li>
+                    <li><strong>Adaptive top bar:</strong> new Device, Always show tabs, and Adaptive modes give the browser more control over its top-bar layout.</li>
+                    <li><strong>Settings preview:</strong> Whister Settings now previews the selected top-bar and tab behavior before applying it.</li>
+                    <li><strong>Stock settings preview:</strong> the Chromium Appearance page includes a visual vertical-tab layout preview.</li>
+                </ul>
+
+                <h2>Security and update status</h2>
+                <p>The critical update-integrity incident remains open. Automatic updates are still paused while production signing and end-to-end release validation are completed. See the <a href="../security-update.html">Security Briefing</a> for the current timeline and release gates.</p>
+
+                <h2>Known limitations</h2>
+                <ul>
+                    <li><strong>Automatic updates are paused:</strong> production signing and end-to-end release validation are not complete.</li>
+                    <li><strong>Installer trust is not final:</strong> do not treat an unsigned or locally signed package as a production Whister release.</li>
+                    <li><strong>Beta status:</strong> this build is still pre-release software and may contain platform-specific bugs.</li>
+                    <li><strong>Settings actions:</strong> installer download and launch controls remain intentionally disabled while the release gate is held.</li>
+                </ul>
+
+                <h2>Compatibility and testing</h2>
+                <ul>
+                    <li><strong>Platform:</strong> Windows 10 and Windows 11, x64 Beta build.</li>
+                    <li><strong>Installer:</strong> animated offline installer package prepared for controlled testing.</li>
+                    <li><strong>Testing focus:</strong> adaptive tab layouts, settings persistence, signature rejection, installer error handling, and clean-machine installation.</li>
+                </ul>
+
+                <h2>Download</h2>
+                <p>Download only from the official Whister channel. Verify the signature and checksum before installation.</p>
+                <p><a class="btn-download" href="https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/download/4.0/WhisterAnimatedSetup-160.0.8171.2.exe">Download Whister Beta 4</a></p>
+                <p><strong>Version:</strong> <code>160.0.8171.2</code><br><strong>SHA-256:</strong> <code>DF59C7A62F38EA2FC433B98B12F45113E3C0AAB731DF32B2F0685C4680A3D2CB</code></p>
+
+                <h2>Validation checklist</h2>
+                <ul>
+                    <li>Adaptive tab and top-bar behavior compiled into the Beta build.</li>
+                    <li>Settings paused-state UI compiled and installer actions disabled.</li>
+                    <li>Offline animated installer built successfully.</li>
+                    <li>Production certificate and final public-feed verification: <strong>pending</strong>.</li>
+                </ul>
+
+                <h2>What&rsquo;s next</h2>
+                <p>Production signing, clean Windows validation, and public-feed verification must pass before automatic delivery resumes. The incident status will be updated when those checks are complete.</p>
+
+
+            </div>
+        </article>
+    </main>
+
+    <footer class="wf-main-footer">
+        <div class="wf-footer-copyright" style="margin-top:0;border-top:0;padding-top:0;">
+            <p>&copy; 2026 Whister Software. All rights reserved.</p>
+            <p><a href="../index.html" style="color:var(--muted);text-decoration:none;">Back to home</a></p>
+        </div>
+    </footer>
+    <script>
+        (() => {
+            const target = document.getElementById("beta4-hero-text");
+            if (!target) return;
+            const text = "Whister Beta 4 release";
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                target.textContent = text;
+                return;
+            }
+            let index = 0;
+            const type = () => {
+                target.textContent = text.slice(0, index++);
+                if (index <= text.length) window.setTimeout(type, 65);
+            };
+            type();
+        })();
+    </script>
+</body>
+</html>
