@@ -486,8 +486,27 @@ h2 { font-size: 19px; }
 @media (prefers-reduced-motion: reduce) {
     .standalone-incident *, .standalone-incident *::before, .standalone-incident *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+.incident-timeline { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.incident-timeline li { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 16px; position: relative; padding: 0 0 22px 22px; }
+.incident-timeline li::before { position: absolute; top: 7px; left: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--security-blue); box-shadow: 0 0 0 4px rgba(120,174,252,.12); content: ""; }
+.incident-timeline li::after { position: absolute; top: 20px; bottom: 0; left: 4px; width: 1px; background: var(--security-border); content: ""; }
+.incident-timeline li:last-child { padding-bottom: 0; }
+.incident-timeline li:last-child::after { display: none; }
+.incident-timeline time { color: var(--security-muted); font-size: 12px; }
+.incident-timeline strong { display: block; color: var(--security-text); font-size: 14px; }
+.incident-timeline p { margin: 4px 0 0; color: #aab7c9; font-size: 13px; line-height: 1.55; }
+.activity-counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.activity-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.activity-list li { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-top: 1px solid var(--security-border); }
+.activity-list time { color: var(--security-muted); font-size: 12px; }
+.activity-list a { color: var(--security-blue); }
+.activity-list strong, .activity-list small { display: block; }
+.activity-list small { margin-top: 4px; color: var(--security-muted); }
+.activity-source { margin: 0 0 12px; color: var(--security-muted); font-size: 12px; }
 @media (max-width: 850px) {
     .standalone-incident, .security-shell > .standalone-incident { width: 100%; margin-left: 0; padding-right: 18px; padding-left: 18px; }
     .incident-detail-grid { grid-template-columns: 1fr; }
     .incident-title-row { align-items: flex-start; }
+    .incident-timeline li, .activity-list li { grid-template-columns: 1fr; gap: 6px; }
+    .activity-counts { grid-template-columns: 1fr 1fr; }
 }
