@@ -5,7 +5,7 @@
     windows_installer_url: "https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/download/4.0/WhisterAnimatedSetup-160.0.8171.2.exe",
     windows_installer_size: 263000178,
     macos_installer_url: null,
-    release_url: "https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/tag/4.0"
+    release_url: "https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases"
   };
 
   function allowed(url) {
@@ -39,7 +39,7 @@
         node.removeAttribute("aria-disabled");
         node.textContent = "Download for macOS" + (release.macos_installer_size ? " · " + formatSize(release.macos_installer_size) : "");
       } else {
-        node.href = release.release_url || FALLBACK.release_url;
+        node.href = FALLBACK.release_url;
         node.textContent = "macOS build coming soon";
       }
     });
