@@ -32,7 +32,7 @@
         </nav>
         <div class="sidebar-footer">
             <span class="status-dot"></span>
-            <div><strong>Monitoring active</strong><small data-security-reviewed>Last reviewed Dec 29, 2026</small></div>
+            <div><strong data-security-monitoring>Monitoring active</strong><small data-security-reviewed>Last reviewed Dec 29, 2026</small></div>
         </div>
     </aside>
     <main class="account-page">
@@ -338,56 +338,107 @@ function addContributionItem(when, title, detail, href) {
     list.append(item);
 }
 let contributionLoadId = 0;
+const GITHUB_CACHE_TTL_MS = 15 * 60 * 1000;
+function githubCacheKey(url) {
+    return `whister.github-cache:${url}`;
+}
+function readGithubCache(url) {
+    try {
+        const raw = window.sessionStorage.getItem(githubCacheKey(url));
+        if (!raw) return null;
+        const cached = JSON.parse(raw);
+        if (!cached || Date.now() - cached.at > GITHUB_CACHE_TTL_MS) return null;
+        return cached.body;
+    } catch {
+        return null;
+    }
+}
+function writeGithubCache(url, body) {
+    try {
+        window.sessionStorage.setItem(githubCacheKey(url), JSON.stringify({ at: Date.now(), body }));
+    } catch {}
+}
+async function fetchGithubJson(url) {
+    const cached = readGithubCache(url);
+    if (cached) return { ok: true, payload: cached, cached: true };
+    const response = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
+    if (response.status === 403 || response.status === 429) {
+        const error = new Error("GitHub is limiting anonymous requests from this network. Cached results are shown when available; try again in a little while.");
+        error.status = response.status;
+        throw error;
+    }
+    if (!response.ok) return { ok: false, payload: null };
+    const payload = await response.json();
+    writeGithubCache(url, payload);
+    return { ok: true, payload, cached: false };
+}
 async function loadGithubActivity(username) {
     const rows = [];
     let succeeded = 0;
     let failed = 0;
+    let limited = false;
     for (const repo of ["Whister-BETA-", "Whister-Browser-Patches-"]) {
-        const pulls = await fetch(`https://api.github.com/search/issues?q=${encodeURIComponent(`repo:joshhowis2013-ctrl/${repo} author:${username} is:pr is:merged`)}`, { headers: { Accept: "application/vnd.github+json" } });
-        if (pulls.ok) {
-            succeeded += 1;
-            const payload = await pulls.json();
-            (payload.items || []).forEach((item) => rows.push({
-                when: item.pull_request?.merged_at || item.closed_at || item.created_at,
-                title: item.title,
-                detail: `Merged pull request · ${repo} #${item.number}`,
-                href: item.html_url,
-                kind: "github",
-            }));
-        } else {
+        try {
+            const pulls = await fetchGithubJson(`https://api.github.com/search/issues?q=${encodeURIComponent(`repo:joshhowis2013-ctrl/${repo} author:${username} is:pr is:merged`)}`);
+            if (pulls.ok) {
+                succeeded += 1;
+                (pulls.payload.items || []).forEach((item) => rows.push({
+                    when: item.pull_request?.merged_at || item.closed_at || item.created_at,
+                    title: item.title,
+                    detail: `Merged pull request · ${repo} #${item.number}`,
+                    href: item.html_url,
+                    kind: "github",
+                }));
+            } else {
+                failed += 1;
+            }
+        } catch (error) {
+            if (error.status === 403 || error.status === 429) limited = true;
             failed += 1;
         }
-        const issues = await fetch(`https://api.github.com/repos/joshhowis2013-ctrl/${repo}/issues?creator=${encodeURIComponent(username)}&state=all&per_page=50`, { headers: { Accept: "application/vnd.github+json" } });
-        if (issues.ok) {
-            succeeded += 1;
-            const payload = await issues.json();
-            payload.filter((item) => !item.pull_request).forEach((item) => rows.push({
-                when: item.created_at,
-                title: item.title,
-                detail: `Opened issue · ${repo} #${item.number}`,
-                href: item.html_url,
-                kind: "github",
-            }));
-        } else {
+        try {
+            const issues = await fetchGithubJson(`https://api.github.com/repos/joshhowis2013-ctrl/${repo}/issues?creator=${encodeURIComponent(username)}&state=all&per_page=50`);
+            if (issues.ok) {
+                succeeded += 1;
+                issues.payload.filter((item) => !item.pull_request).forEach((item) => rows.push({
+                    when: item.created_at,
+                    title: item.title,
+                    detail: `Opened issue · ${repo} #${item.number}`,
+                    href: item.html_url,
+                    kind: "github",
+                }));
+            } else {
+                failed += 1;
+            }
+        } catch (error) {
+            if (error.status === 403 || error.status === 429) limited = true;
             failed += 1;
         }
-        const commits = await fetch(`https://api.github.com/repos/joshhowis2013-ctrl/${repo}/commits?author=${encodeURIComponent(username)}&per_page=20`, { headers: { Accept: "application/vnd.github+json" } });
-        if (commits.ok) {
-            succeeded += 1;
-            const payload = await commits.json();
-            payload.forEach((item) => rows.push({
-                when: item.commit?.author?.date || "",
-                title: (item.commit?.message || "Commit").split("\n")[0],
-                detail: `Commit · ${repo}`,
-                href: item.html_url,
-                kind: "github",
-            }));
-        } else {
+        try {
+            const commits = await fetchGithubJson(`https://api.github.com/repos/joshhowis2013-ctrl/${repo}/commits?author=${encodeURIComponent(username)}&per_page=20`);
+            if (commits.ok) {
+                succeeded += 1;
+                commits.payload.forEach((item) => rows.push({
+                    when: item.commit?.author?.date || "",
+                    title: (item.commit?.message || "Commit").split("\n")[0],
+                    detail: `Commit · ${repo}`,
+                    href: item.html_url,
+                    kind: "github",
+                }));
+            } else {
+                failed += 1;
+            }
+        } catch (error) {
+            if (error.status === 403 || error.status === 429) limited = true;
             failed += 1;
         }
     }
-    if (!succeeded) throw new Error("GitHub activity could not be loaded.");
-    return { rows, partial: failed > 0 };
+    if (!succeeded) {
+        throw new Error(limited
+            ? "GitHub is limiting anonymous requests from this network. Try again in a little while."
+            : "GitHub activity could not be loaded.");
+    }
+    return { rows, partial: failed > 0, limited };
 }
 async function readContributionResponse(path) {
     const response = await fetch(`${API}${path}?limit=50`, { credentials: "include" });
@@ -499,10 +550,10 @@ async function loadContributions(user) {
             if (loadId !== contributionLoadId) return;
             document.getElementById("contribution-github").textContent = String(githubResult.rows.length);
             rows.push(...githubResult.rows);
-            status.textContent = `${status.textContent} Showing public GitHub activity for ${savedGithub}, which is not verified against this account.${githubResult.partial ? " Some GitHub requests failed." : ""}`;
-        } catch {
+            status.textContent = `${status.textContent} Showing public GitHub activity for ${savedGithub}, which is not verified against this account.${githubResult.limited ? " GitHub is limiting anonymous requests, so some results may be missing until the limit resets." : githubResult.partial ? " Some GitHub requests failed." : ""}`;
+        } catch (error) {
             if (loadId !== contributionLoadId) return;
-            status.textContent = `${status.textContent} GitHub activity for ${savedGithub} could not be loaded.`;
+            status.textContent = `${status.textContent} ${error.message || `GitHub activity for ${savedGithub} could not be loaded.`}`;
         }
     }
     if (loadId !== contributionLoadId) return;

@@ -25,7 +25,7 @@
         </nav>
         <div class="sidebar-label">Whister</div>
         <nav class="security-nav"><a href="index.html"><span>⌂</span>Back to website</a><a href="blog/index.html"><span>◫</span>Read the blog</a></nav>
-        <div class="sidebar-footer"><span class="status-dot"></span><div><strong>Monitoring active</strong><small data-security-reviewed>Last reviewed Dec 29, 2026</small></div></div>
+        <div class="sidebar-footer"><span class="status-dot"></span><div><strong data-security-monitoring>Monitoring active</strong><small data-security-reviewed>Last reviewed Dec 29, 2026</small></div></div>
     </aside>
     <main class="security-main">
         <header class="security-topbar">
@@ -64,6 +64,9 @@ const FEATURED = [
     { repo: "Whister-Browser-Patches-", number: 17, title: "Dependabot config", date: "2026-12-29T13:09:50Z" },
     { repo: "Whister-BETA-", number: 8, title: "BETA sidebar fix", date: "2026-12-29T13:11:51Z" },
     { repo: "Whister-BETA-", number: 9, title: "BETA restore", date: "2026-12-29T13:29:17Z" },
+    { repo: "Whister-BETA-", number: 10, title: "Add incident timelines, RSS feed, and activity page", date: "2026-12-29T16:43:41Z" },
+    { repo: "Whister-BETA-", number: 11, title: "Restore missing blog posts and update the security review date", date: "2026-12-29T17:26:26Z" },
+    { repo: "Whister-BETA-", number: 12, title: "Keep the security RSS workflow from failing on a blocked incident API", date: "2026-12-29T17:33:37Z" },
 ];
 const FALLBACK_RULESETS = [
     { repo: "Whister-BETA-", name: "Protect default branch", date: "2026-12-29T10:26:30Z", href: "https://github.com/joshhowis2013-ctrl/Whister-BETA-/rules/30784097" },
@@ -165,7 +168,8 @@ async function loadActivity() {
     const openCount = incidents.filter((incident) => incident.status === "Open").length;
     const partialCount = incidents.filter((incident) => incident.status === "Partially resolved").length;
     const resolvedCount = incidents.filter((incident) => incident.status === "Resolved").length;
-    const mergedFixes = FEATURED.filter((item) => !pullsLive[item.repo] || merged.has(`${item.repo}#${item.number}`)).length;
+    const livePulls = [...merged.values()];
+    const mergedFixes = livePulls.length || FEATURED.filter((item) => !pullsLive[item.repo] || merged.has(`${item.repo}#${item.number}`)).length;
     document.getElementById("activity-open").textContent = String(openCount);
     document.getElementById("activity-partial").textContent = `${partialCount} partially resolved`;
     document.getElementById("activity-resolved").textContent = String(resolvedCount);
@@ -173,15 +177,26 @@ async function loadActivity() {
     document.getElementById("activity-rulesets").textContent = String(rulesets.filter((ruleset) => !ruleset.enforcement || ruleset.enforcement === "active").length);
 
     const rows = [];
-    FEATURED.forEach((item) => {
-        const live = merged.get(`${item.repo}#${item.number}`);
-        rows.push({
-            when: live?.merged_at || item.date,
-            title: `${item.title} · ${item.repo} #${item.number}`,
-            detail: live ? live.title : "Merged security fix",
-            href: live?.html_url || `https://github.com/joshhowis2013-ctrl/${item.repo}/pull/${item.number}`,
+    if (livePulls.length) {
+        livePulls.forEach((pull) => {
+            const repo = (pull.base?.repo?.name) || (pull.html_url || "").split("/")[4] || "repository";
+            rows.push({
+                when: pull.merged_at,
+                title: `${pull.title} · ${repo} #${pull.number}`,
+                detail: "Merged pull request",
+                href: pull.html_url,
+            });
         });
-    });
+    } else {
+        FEATURED.forEach((item) => {
+            rows.push({
+                when: item.date,
+                title: `${item.title} · ${item.repo} #${item.number}`,
+                detail: "Merged security fix",
+                href: `https://github.com/joshhowis2013-ctrl/${item.repo}/pull/${item.number}`,
+            });
+        });
+    }
     rulesets.forEach((ruleset) => {
         rows.push({
             when: ruleset.date,
