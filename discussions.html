@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="discussions.css">
 </head>
 <body class="discussions-page">
-    <div class="discussions-bg" aria-hidden="true"><span class="one"></span><span class="two"></span><span class="three"></span></div>
+    <div class="discussions-aurora" aria-hidden="true"><span class="one"></span><span class="two"></span><span class="three"></span></div>
     <header class="navbar">
         <div class="nav-left">
             <div class="logo"><a href="index.html" aria-label="Whister home"><img src="whister-logo.png" width="30" height="30" alt="">Whister</a></div>
@@ -30,11 +30,13 @@
                 <a class="primary" href="https://github.com/joshhowis2013-ctrl/Whister-BETA-/discussions">Open GitHub Discussions</a>
                 <a href="community.html">Back to the Whister forum</a>
             </div>
-            <div class="discussions-cats">
-                <a href="https://github.com/joshhowis2013-ctrl/Whister-BETA-/discussions/categories/q-a">Q&amp;A</a>
-                <a href="https://github.com/joshhowis2013-ctrl/Whister-BETA-/discussions/categories/ideas">Ideas</a>
-                <a href="https://github.com/joshhowis2013-ctrl/Whister-BETA-/discussions/categories/show-and-tell">Show and tell</a>
-                <a href="https://github.com/joshhowis2013-ctrl/Whister-BETA-/discussions/categories/general">General</a>
+            <div class="discussions-cats" id="discussion-categories">
+                <a href="https://github.com/joshhowis2013-ctrl/Whister-BETA-/discussions/categories/q-a" data-icon="qa">Q&amp;A</a>
+                <a href="https://github.com/joshhowis2013-ctrl/Whister-BETA-/discussions/categories/ideas" data-icon="ideas">Ideas</a>
+                <a href="https://github.com/joshhowis2013-ctrl/Whister-BETA-/discussions/categories/show-and-tell" data-icon="show">Show and tell</a>
+                <a href="https://github.com/joshhowis2013-ctrl/Whister-BETA-/discussions/categories/general" data-icon="general">General</a>
+                <a href="https://github.com/joshhowis2013-ctrl/Whister-BETA-/discussions/categories/announcements" data-icon="announcements">Announcements</a>
+                <a href="https://github.com/joshhowis2013-ctrl/Whister-BETA-/discussions/categories/polls" data-icon="polls">Polls</a>
             </div>
         </section>
         <section class="discussions-latest" aria-labelledby="latest-discussions-title">
@@ -42,6 +44,12 @@
             <div id="discussions-latest">Loading the latest discussions…</div>
         </section>
     </main>
+    <script src="community-icons.js"></script>
+    <script>
+      document.querySelectorAll("[data-icon]").forEach(function (link) {
+        link.prepend(window.WhisterIcons.icon(link.getAttribute("data-icon")));
+      });
+    </script>
     <script src="discussions.js"></script>
     <script src="site-nav.js"></script>
 </body>

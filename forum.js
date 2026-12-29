@@ -163,18 +163,7 @@
       var categories = listOf(await api("/api/categories"), "categories");
       var threadsPayload = await api("/api/threads?sort=latest&limit=20");
       var threads = listOf(threadsPayload, "threads");
-      categoriesNode.replaceChildren();
-      var catList = el("ul", "forum-list");
-      if (!categories.length) categoriesNode.appendChild(el("p", "forum-state", "No categories yet."));
-      categories.forEach(function (category) {
-        var item = el("li");
-        var link = el("a", "", category.name || category.slug || "Category");
-        link.href = "community.html?category=" + encodeURIComponent(category.slug || category.id || "");
-        item.appendChild(link);
-        if (category.description) item.appendChild(el("small", "", category.description));
-        catList.appendChild(item);
-      });
-      if (categories.length) categoriesNode.appendChild(catList);
+      renderCategories(categoriesNode, categories);
 
       var params = new URLSearchParams(location.search);
       var category = params.get("category") || "";
@@ -185,9 +174,36 @@
       }
       renderThreads(threadsNode, threads, threadsPayload.next_cursor || threadsPayload.cursor);
     } catch (error) {
-      showError(categoriesNode, error);
+      renderCategories(categoriesNode, FALLBACK_CATEGORIES);
       showError(threadsNode, error);
     }
+  }
+
+  var FALLBACK_CATEGORIES = [
+    { name: "Help & Support", slug: "help-support" },
+    { name: "Feature Requests", slug: "feature-requests" },
+    { name: "Bug Reports", slug: "bug-reports" },
+    { name: "Security", slug: "security" }
+  ];
+
+  function renderCategories(target, categories) {
+    target.replaceChildren();
+    if (!categories.length) {
+      target.appendChild(el("p", "forum-state", "No categories yet."));
+      return;
+    }
+    var catList = el("ul", "forum-list");
+    categories.forEach(function (category) {
+      var item = el("li");
+      var link = el("a", "category-chip");
+      link.href = "community.html?category=" + encodeURIComponent(category.slug || category.id || "");
+      if (window.WhisterIcons) link.appendChild(window.WhisterIcons.icon(window.WhisterIcons.forumIconName(category)));
+      link.appendChild(document.createTextNode(category.name || category.slug || "Category"));
+      item.appendChild(link);
+      if (category.description) item.appendChild(el("small", "", category.description));
+      catList.appendChild(item);
+    });
+    target.appendChild(catList);
   }
 
   function renderThreads(target, threads, cursor) {
