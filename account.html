@@ -129,7 +129,8 @@
                             <article class="metric-card"><span class="metric-label">Incident updates</span><strong id="contribution-updates">0</strong><span class="metric-foot">Admin opens and edits</span></article>
                             <article class="metric-card"><span class="metric-label">GitHub</span><strong id="contribution-github">0</strong><span class="metric-foot">PRs, issues, commits</span></article>
                         </div>
-                        <p class="contribution-empty" id="contribution-empty">No per-user contribution history is available from the security API yet.</p>
+                        <p class="contribution-empty" id="contribution-empty" hidden>No contributions to show yet.</p>
+                        <p class="contribution-empty" id="contribution-signin" hidden>Sign in through Cloudflare Access to see your reports, comments, and incident updates. <a href="security-signin.html">Sign in</a>.</p>
                         <ol class="activity-list" id="contribution-list"></ol>
                         <form id="github-username-form" class="profile-form contribution-github-form">
                             <p class="eyebrow">GitHub activity</p>
@@ -309,6 +310,10 @@ if (initialSection && initialSection !== "profile") {
         loadContributions(null);
     }
 })();
+let signedInUser = null;
+function incidentHref(slug) {
+    return slug ? `security-incident.html?incident=${encodeURIComponent(slug)}` : "";
+}
 function addContributionItem(when, title, detail, href) {
     const list = document.getElementById("contribution-list");
     const item = document.createElement("li");
@@ -371,40 +376,122 @@ async function loadGithubActivity(username) {
     }
     return rows;
 }
+async function readContributionResponse(path) {
+    const response = await fetch(`${API}${path}?limit=50`, { credentials: "include" });
+    const contentType = response.headers.get("content-type") || "";
+    if (response.status === 401) {
+        const error = new Error("Sign in required");
+        error.status = 401;
+        throw error;
+    }
+    if (!contentType.includes("application/json")) {
+        throw new Error("The security service returned an unexpected response.");
+    }
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || "Could not load your contributions.");
+    return payload;
+}
+function activityLabel(action) {
+    if (action === "incident.created") return "Opened incident";
+    if (action === "incident.severity_changed") return "Changed severity";
+    if (action === "incident.remediation_logged") return "Logged remediation";
+    return "Updated incident";
+}
+function activityDetail(item) {
+    const details = item.details || {};
+    const parts = [];
+    if (details.status) parts.push(`Status: ${details.status}`);
+    if (details.severity) parts.push(`Severity: ${details.severity}`);
+    if (details.date) parts.push(`Date: ${details.date}`);
+    if (item.incident?.status && !details.status) parts.push(`Current status: ${item.incident.status}`);
+    return parts.join(" · ") || activityLabel(item.action);
+}
 async function loadContributions(user) {
+    signedInUser = user;
     const status = document.getElementById("contribution-status");
     const empty = document.getElementById("contribution-empty");
+    const signin = document.getElementById("contribution-signin");
     const list = document.getElementById("contribution-list");
     list.replaceChildren();
-    if (!user) {
-        status.textContent = "Sign in through Cloudflare Access to see your contributions.";
-        empty.hidden = false;
-        empty.textContent = "Contribution history stays hidden until you are signed in.";
-        return;
-    }
-    status.textContent = `Signed in as ${user.username || "Whister user"}. Only your own activity is shown.`;
-    empty.hidden = false;
-    empty.textContent = "The security API does not expose a per-user contribution history. Missing endpoints: GET /api/me/incident-requests for your submitted reports, GET /api/me/comments for your discussion comments, and a signed-in history of incidents you opened or updated. The admin request list and audit log are not used, because they include other users and private audit details.";
+    empty.hidden = true;
+    signin.hidden = true;
     document.getElementById("contribution-reports").textContent = "0";
     document.getElementById("contribution-comments").textContent = "0";
     document.getElementById("contribution-updates").textContent = "0";
+    document.getElementById("contribution-github").textContent = "0";
+    if (!user) {
+        status.textContent = "Sign in through Cloudflare Access to see your contributions.";
+        signin.hidden = false;
+        return;
+    }
+    status.textContent = `Signed in as ${user.username || "Whister user"}. Only your own activity is shown.`;
+    const rows = [];
+    try {
+        const [requestsPayload, commentsPayload, activityPayload] = await Promise.all([
+            readContributionResponse("/api/me/incident-requests"),
+            readContributionResponse("/api/me/comments"),
+            readContributionResponse("/api/me/activity"),
+        ]);
+        const requests = Array.isArray(requestsPayload.requests) ? requestsPayload.requests : [];
+        const comments = Array.isArray(commentsPayload.comments) ? commentsPayload.comments : [];
+        const activity = Array.isArray(activityPayload.activity) ? activityPayload.activity : [];
+        document.getElementById("contribution-reports").textContent = String(requests.length);
+        document.getElementById("contribution-comments").textContent = String(comments.length);
+        document.getElementById("contribution-updates").textContent = String(activity.length);
+        requests.forEach((request) => {
+            const note = request.review_note ? ` Review note: ${request.review_note}` : "";
+            rows.push({
+                when: request.reviewed_at || request.created_at || request.date,
+                title: request.title || "Incident report",
+                detail: `${request.status || "Pending"} · ${request.severity || "Unrated"} · ${request.summary || ""}${note}`.trim(),
+                href: "",
+            });
+        });
+        comments.forEach((comment) => {
+            const title = comment.incident_title || "Incident no longer available";
+            rows.push({
+                when: comment.created_at,
+                title,
+                detail: comment.body || "",
+                href: incidentHref(comment.incident_slug),
+            });
+        });
+        activity.forEach((item) => {
+            const incident = item.incident || {};
+            rows.push({
+                when: item.created_at,
+                title: incident.title || "Incident no longer available",
+                detail: `${activityLabel(item.action)} · ${activityDetail(item)}`,
+                href: incidentHref(incident.slug),
+            });
+        });
+    } catch (error) {
+        if (error.status === 401) {
+            status.textContent = "Sign in through Cloudflare Access to see your contributions.";
+            signin.hidden = false;
+            return;
+        }
+        status.textContent = error.message || "Your contributions could not be loaded.";
+        empty.hidden = false;
+        empty.textContent = "The contribution lists could not be loaded. Try again after signing in.";
+    }
     const savedGithub = window.localStorage.getItem("whister.github-username") || "";
     const githubInput = document.getElementById("github-username");
     if (savedGithub) githubInput.value = savedGithub;
-    if (!savedGithub) {
-        document.getElementById("contribution-github").textContent = "0";
-        return;
-    }
-    try {
-        const rows = await loadGithubActivity(savedGithub);
-        rows.sort((a, b) => String(b.when).localeCompare(String(a.when)));
-        document.getElementById("contribution-github").textContent = String(rows.length);
-        rows.forEach((row) => addContributionItem(row.when, row.title, row.detail, row.href));
-        if (!rows.length) {
-            empty.hidden = false;
+    if (savedGithub) {
+        try {
+            const githubRows = await loadGithubActivity(savedGithub);
+            document.getElementById("contribution-github").textContent = String(githubRows.length);
+            rows.push(...githubRows);
+        } catch {
+            status.textContent = `${status.textContent} GitHub activity could not be loaded.`;
         }
-    } catch {
-        status.textContent = "GitHub activity could not be loaded. The security contribution lists are still empty because the per-user endpoints are missing.";
+    }
+    rows.sort((a, b) => String(b.when || "").localeCompare(String(a.when || "")));
+    rows.forEach((row) => addContributionItem(row.when, row.title, row.detail, row.href));
+    if (!rows.length && signin.hidden && empty.hidden) {
+        empty.hidden = false;
+        empty.textContent = "You have no reports, comments, incident updates, or GitHub activity to show yet.";
     }
 }
 document.getElementById("github-username-form").addEventListener("submit", (event) => {
@@ -412,10 +499,10 @@ document.getElementById("github-username-form").addEventListener("submit", (even
     const username = document.getElementById("github-username").value.trim();
     if (!username) {
         window.localStorage.removeItem("whister.github-username");
-        return;
+    } else {
+        window.localStorage.setItem("whister.github-username", username);
     }
-    window.localStorage.setItem("whister.github-username", username);
-    loadContributions({ username: document.getElementById("account-username").textContent });
+    loadContributions(signedInUser);
 });
 function renderAvatar(user) {
     const target = document.getElementById("profile-avatar");

@@ -505,6 +505,8 @@ h2 { font-size: 19px; }
 .activity-source { margin: 0 0 12px; color: var(--security-muted); font-size: 12px; }
 .contribution-counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .contribution-empty { margin: 0; padding: 14px 16px; border: 1px solid var(--security-border); border-radius: 12px; color: #c7d9f4; background: rgba(8,14,25,.38); line-height: 1.55; }
+.contribution-empty a { color: var(--security-blue); }
+.contribution-empty[hidden] { display: none; }
 .contribution-github-form { margin: 0; }
 #contributions .activity-list { margin-top: 4px; }
 @media (max-width: 850px) {
