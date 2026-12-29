@@ -78,7 +78,7 @@
   }
 
   /* ---------- OS detection and download ---------- */
-  var DOWNLOAD_EXE = 'https://beta-updates.whisterbrowser.com/WhisterAnimatedSetup-160.0.8171.0.exe';
+  var DOWNLOAD_EXE = 'https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/download/4.0/WhisterAnimatedSetup-160.0.8171.2.exe';
 
   function showThanks() {
     var panel = document.getElementById('hero-content-panel');
@@ -148,7 +148,7 @@
         var card = document.getElementById('card-windows');
         if (card) { card.classList.add('highlighted'); }
       } else if (osText) {
-        osText.textContent = 'Whister is Windows-only for now. macOS and Linux are planned.';
+        osText.textContent = 'Windows Beta 4 is available. The macOS build is coming soon.';
       }
       mainBtn.addEventListener('click', function (e) {
         e.preventDefault();

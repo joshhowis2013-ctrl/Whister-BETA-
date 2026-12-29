@@ -59,6 +59,17 @@ function statusClass(status) {
     return "status-open";
 }
 
+function updateIntegrityBanner() {
+    const badge = document.getElementById("security-update-status");
+    if (!badge) return;
+    const incident = incidents.find((item) => item.slug === "2026-12-20-browser-update-manifest-signature-bypass-b141454c");
+    if (!incident) return;
+    const severity = incident.severity || "CRITICAL";
+    const status = incident.status || "Partially resolved";
+    badge.textContent = `${severity === "CRITICAL" ? "Critical" : severity} · ${status}`;
+    badge.className = status === "Resolved" ? "status-resolved" : status === "Partially resolved" ? "status-partial" : "status-open";
+}
+
 function updateIncidentMetrics() {
     const openIncidents = incidents.filter((incident) => incident.status !== "Resolved");
     const highSeverity = openIncidents.filter((incident) =>
@@ -153,6 +164,7 @@ async function loadIncidents(query) {
         const result = await response.json();
         incidents = result.incidents || [];
         updateIncidentMetrics();
+        updateIntegrityBanner();
         renderIncidents(query);
     } catch (error) {
         reportOptInDiagnostic("network");
