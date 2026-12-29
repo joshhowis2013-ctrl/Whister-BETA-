@@ -8,6 +8,30 @@
     <link rel="stylesheet" href="security.css">
 </head>
 <body>
+<div class="security-shell">
+    <aside class="security-sidebar">
+        <a class="security-brand" href="index.html">
+            <span class="security-brand-mark"><img src="whister-logo.png" alt=""></span>
+            <span><strong>WHISTER</strong><small>Security center</small></span>
+        </a>
+        <div class="sidebar-label">Workspace</div>
+        <nav class="security-nav" aria-label="Security dashboard">
+            <a href="account.html"><span>◎</span>Your account</a>
+            <a href="security.html"><span>▦</span>Overview</a>
+            <a class="active" href="security-incidents.html"><span>!</span>Incident log</a>
+            <a href="security-controls.html"><span>✓</span>Update controls</a>
+            <a href="security-next-steps.html"><span>→</span>Next steps</a>
+        </nav>
+        <div class="sidebar-label">Whister</div>
+        <nav class="security-nav">
+            <a href="index.html"><span>⌂</span>Back to website</a>
+            <a href="blog/index.html"><span>◫</span>Read the blog</a>
+        </nav>
+        <div class="sidebar-footer">
+            <span class="status-dot"></span>
+            <div><strong>Monitoring active</strong><small>Last reviewed Dec 20, 2026</small></div>
+        </div>
+    </aside>
 <main class="security-main standalone-incident">
     <a class="row-link" href="security-incidents.html">← Incident log</a>
     <header class="security-topbar incident-header">
@@ -48,6 +72,7 @@
         </form>
     </section>
 </main>
+</div>
 <script>
 const API = "https://security-api.whisterbrowser.com";
 const key = new URLSearchParams(location.search).get("incident");
