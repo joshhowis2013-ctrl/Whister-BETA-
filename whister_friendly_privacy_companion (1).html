@@ -1234,7 +1234,7 @@
       }
 
       if (q.includes('passphrase') || q.includes('password')) {
-        return `### 🔑 Why Passphrases Beat Standard Passwords!\n\nTraditional passwords like <code>Tr0ub4d&3</code> are hard to remember and vulnerable to automated dictionary attacks.\n\nA **passphrase** joins multiple random words (e.g. <code>sunny-dolphin-rocket-tea-99</code>):\n\n* **Easier to memorize** for humans\n* **Vastly higher entropy** (nearly impossible for supercomputers to guess)\n\nTry our **Passphrase Weaver** tool in the Easy Tools tab! 🐸✨`;
+        return `### 🔑 Why Passphrases Beat Standard Passwords!\n\nTraditional passwords like \`Tr0ub4d&3\` are hard to remember and vulnerable to automated dictionary attacks.\n\nA **passphrase** joins multiple random words (e.g. \`sunny-dolphin-rocket-tea-99\`):\n\n* **Easier to memorize** for humans\n* **Vastly higher entropy** (nearly impossible for supercomputers to guess)\n\nTry our **Passphrase Weaver** tool in the Easy Tools tab! 🐸✨`;
       }
 
       if (q.includes('webrtc') || q.includes('ip') || q.includes('leak')) {
@@ -1250,7 +1250,7 @@
       }
 
       if (q.includes('url') || q.includes('utm') || q.includes('link') || q.includes('tag')) {
-        return `### 🔗 URL Tracking Parameters\n\nWhen you click links on social media or emails, companies append tracking tags like <code>utm_source=facebook</code> or <code>fbclid=12345</code>.\n\nThese tags link your personal session across different sites. Use our **URL Tracking Cleaner** in the Easy Tools tab to strip them cleanly! ✂️`;
+        return `### 🔗 URL Tracking Parameters\n\nWhen you click links on social media or emails, companies append tracking tags like \`utm_source=facebook\` or \`fbclid=12345\`.\n\nThese tags link your personal session across different sites. Use our **URL Tracking Cleaner** in the Easy Tools tab to strip them cleanly! ✂️`;
       }
 
       return `### 🐸 Whister Privacy Tip!\n\nGreat question! Staying safe online comes down to simple daily habits:\n\n1. **Block Trackers:** Stop third-party scripts from building ad profiles.\n2. **Clean Photo EXIF:** Remove location coordinates before sharing pictures.\n3. **Use Strong Passphrases:** Combine 4+ random words for passwords.\n4. **Sanitize Links:** Strip UTM tags before sharing URLs with friends.\n\nFeel free to explore our **Fingerprint Audit** and **Easy Tools** tabs above to put these into action! ✌️🌟`;
@@ -1263,7 +1263,7 @@
     }
 
     function parseMarkdown(text) {
-      let html = text
+      let html = escapeHtml(String(text ?? ""))
         .replace(/### (.*?)\n/g, '<h3 class="font-extrabold text-sm text-emerald-400 mt-2 mb-1">$1</h3>')
         .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white">$1</strong>')
         .replace(/\*(.*?)\*/g, '<em>$1</em>')
@@ -1681,7 +1681,7 @@
         trackingParams.forEach(param => url.searchParams.delete(param));
 
         const clean = url.toString();
-        outputBox.innerHTML = `<span class="text-emerald-400 font-bold">${clean}</span>`;
+        outputBox.innerHTML = `<span class="text-emerald-400 font-bold">${escapeHtml(clean)}</span>`;
         navigator.clipboard.writeText(clean);
         showToast('Cleaned URL copied to clipboard! ✂️');
       } catch (err) {

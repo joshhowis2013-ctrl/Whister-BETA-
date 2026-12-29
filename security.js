@@ -65,14 +65,14 @@ function renderIncidents(query = "") {
     body.innerHTML = matches.length
         ? matches.map((incident) => `
             <tr>
-                <td><time datetime="${incident.date}">${new Date(`${incident.date}T00:00:00Z`).toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric", timeZone: "UTC"})}</time></td>
+                <td><time datetime="${escapeHtml(incident.date)}">${new Date(`${incident.date}T00:00:00Z`).toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric", timeZone: "UTC"})}</time></td>
                 <td><strong>${escapeHtml(incident.title)}</strong><small>${escapeHtml(incident.summary)}</small></td>
                 <td><span class="severity-high">${escapeHtml(incident.severity)}</span></td>
                 <td>${escapeHtml(incident.surface).replace(" / ", "<br>")}</td>
                 <td><span class="${incident.status === "Resolved" ? "status-resolved" : "status-partial"}">${escapeHtml(statusLabel(incident.status))}</span></td>
                 <td><a class="row-link" href="${incidentUrl(incident)}">Details →</a></td>
             </tr>`).join("")
-        : `<tr><td colspan="6">No incidents match “${query}”.</td></tr>`;
+        : `<tr><td colspan="6">No incidents match “${escapeHtml(query)}”.</td></tr>`;
 }
 
 window.addEventListener("DOMContentLoaded", () => {
