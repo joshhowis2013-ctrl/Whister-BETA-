@@ -21,3 +21,15 @@ Whister is a fast, secure, browser with the looks (beta)
 https://whisterbeta.whisterbrowser.com/
 
 # beta
+
+# For coding assistants and forks
+
+Start with [AGENTS.md](AGENTS.md). Supporting guides:
+
+- [Architecture](docs/ai/architecture.md)
+- [Adding a page or blog post](docs/ai/adding-a-page.md)
+- [Forking and rebranding](docs/ai/forking.md)
+- [Example prompts](docs/ai/prompts.md)
+- [Download-link automation](docs/RELEASES.md)
+
+`AGENTS.md` and `docs/` are kept off the live site by `.assetsignore`.
