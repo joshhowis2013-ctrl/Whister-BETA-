@@ -1,6 +1,6 @@
 # Automatic download links
 
-The homepage, download thank-you page, and macOS page read `releases/latest.json`. The committed file is the no-JavaScript fallback as well as the live source.
+The homepage, download thank-you page, and macOS page read `releases/latest.json`. The committed file is the no-JavaScript fallback as well as the live source. On the homepage, `home.js` also uses that file for the status version, Chromium build, release date, download size, platform availability, checksum, and GitHub release link. Notice text and the Beta highlight list stay in `index.html` and need a separate edit when a release changes them.
 
 ## Current seed
 

@@ -6,7 +6,7 @@ Copy an existing page in the same group. Do not start from a blank document unle
 
 1. Create the HTML file at the path you want to publish. Root pages sit next to `index.html`. Blog posts sit in `blog/`.
 2. Reuse the matching stylesheets and scripts:
-   - Public pages: `whister.css`, usually `ie.css` and `discussions.css`, plus `site-nav.js`
+   - Public pages: `whister.css`, usually `ie.css` and `discussions.css`, plus `site-nav.js`. Do not copy the homepage `home.css`, `home-classic.css`, or `home.js` onto other pages.
    - Forum pages: `whister.css`, `forum.css`, `community-icons.js`, `forum-config.js`, `forum.js`, `site-nav.js`
    - Security Center pages: `security.css`, and `security-reviewed.js` when the sidebar shows the review date
 3. Copy the navbar from a nearby page and mark the current link with `class="active"` when that pattern is already used.

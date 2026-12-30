@@ -19,7 +19,10 @@ There is no `LICENSE` file in this repository. Do not invent license terms. `chr
 
 | Path | Role |
 | --- | --- |
-| `index.html` | Home and download page |
+| `index.html` | Home and download page. The revamped homepage is the default. |
+| `home.css`, `home.js`, `home-classic.css` | Homepage-only styles and scripts. Other pages do not load them. |
+| `fonts/` | Self-hosted DM Sans and Space Grotesk, with OFL license files |
+| `images/home/` | Homepage WebP pictures used by the gallery and new-tab shot |
 | `blog/` | Blog index and posts |
 | `whister-macos/` | macOS landing page (`styles.css`, `app.js`) |
 | `community.html`, `forum-*.html`, `discussions.html` | Forum and GitHub Discussions UI |
@@ -36,7 +39,72 @@ Root HTML files include the home page, newsletter, privacy policy, download than
 
 ## Shared styles and scripts
 
-Most public pages use `whister.css`. Cache-busting query strings such as `?v=3` are common; bump the query when you change a shared file that a page already versions.
+Most public pages use `whister.css`. The homepage also loads `home.css` and `home-classic.css`. Cache-busting query strings such as `?v=3` are common; bump the query when you change a shared file that a page already versions.
+
+## Homepage
+
+The homepage is `index.html`. The new design is marked with `home-new` on `<html>` and `home` on `<body>`. Keep the revamp scoped to that page. Blog, community, forum, and thank-you pages should keep the shared `whister.css` look.
+
+Design direction: deep dark background, a soft blue glow behind the hero, open sections, Space Grotesk headings, DM Sans body text, the real logo, and solid blue buttons. It follows the in-browser setup, but calmer. Self-host those fonts from `fonts/` and keep the OFL files beside them. Do not add a font CDN.
+
+`home.js` owns homepage-only behavior:
+
+- Hero phrases in `#mockup-display-phrase` reveal word by word, in sync with the typed URL in `#typing-text`. Keep the existing phrases. Reduced motion shows the first phrase with no animation.
+- The testimonial quote reveals when it scrolls into view. Keep its text verbatim.
+- The status section facts are filled from `releases/latest.json`.
+- Gallery pictures open in a lightbox.
+
+`whister.js` still runs the intro, download handling, and the older phrase fade. On the homepage it skips its own typing loop so `home.js` can run the quote animation. Leave that split in place.
+
+### Status section
+
+`#status` keeps both existing notices, their links, the HIGH security notice, and the More updates items.
+
+`home.js` reads `/releases/latest.json` and fills:
+
+- Version from `beta.version`
+- Chromium build from the `WhisterAnimatedSetup-<version>.exe` filename in `beta.windows_installer_url`
+- Release date from `beta.published_at`, date only
+- Download size from `beta.windows_installer_size`, rounded to MB the same way the download button does
+- Windows availability from whether `beta.windows_installer_url` is present
+- macOS availability from `beta.macos_installer_url`
+- SHA-256 from `beta.windows_installer_sha256`
+- The GitHub release link from `beta.release_url`, and only when that URL starts with `https://`
+
+The HTML fallbacks are the no-JavaScript copy. When a release changes, update those fallbacks if you edit the release by hand. The download-links workflow updates `releases/latest.json`; it does not rewrite the status HTML.
+
+Static copy that does not come from the JSON, and that must be reviewed on a new release:
+
+- The status heading and intro
+- Both notice titles, bodies, and links
+- “Windows 10 and 11”, which matches the current Beta 4 notes and platform card
+- “uBlock Origin built in”
+- The Beta 4 highlight list and the release-notes link
+- More updates items
+
+Do not invent uptime, health, or other status claims. Do not add automatic-update status to this section.
+
+### Gallery and pictures
+
+Homepage pictures live in `images/home/` as compressed WebP files. Use real Whister screens only. Setup shots must stay labeled as a preview of the upcoming setup, because that setup is not in the released Beta 4 installer. Do not use stock photos or fake UI presented as screenshots.
+
+To add or replace a picture:
+
+1. Export a WebP, keep the long edge near 1280px, and put it in `images/home/`.
+2. Add or update a `<figure>` in `.home-gallery`, with a `.home-gallery-open` button, the image, useful alt text, `loading="lazy"`, and a short caption that is just the screen name.
+3. Keep the gallery intro clear that setup shots preview the upcoming setup.
+
+The lightbox is created by `home.js`. It shows the full image and caption, closes with the close button, Escape, or a backdrop click, and moves with the previous/next buttons and arrow keys. Thumbnails are buttons, so they work from the keyboard. Opening moves focus into the dialog, Tab stays inside it, and closing returns focus to the thumbnail. Keep this behavior if you change the gallery.
+
+### Old-site switch
+
+The new homepage is the default. The footer button “Switch to the old site” stores `whisterHomeDesign=classic` in `localStorage` and reloads. “Switch to the new site” stores `new` and reloads.
+
+A short inline script in `<head>` reads that key before the stylesheets and first paint. It adds `home-new` on `<html>` by default, or `home-classic` when the old site is selected. `home.css` applies only under `html.home-new`, so the saved choice is used on the first paint. A second inline script then adds `body.home` for the new design. `home-classic.css` hides the revamp-only sections, restores the older notice order and new-tab mock, and shows the return button. There is no second `index.html`. Download buttons stay on the same page, so `release-links.js` and `releases/latest.json` still update them. Anchors, the download bridge iframe, and other pages stay as they are.
+
+If `localStorage` is unavailable, the new homepage stays in place.
+
+To fully revert the published homepage to the old design, restore `index.html` from the pre-revamp homepage, remove the `home.css`, `home-classic.css`, and `home.js` includes, and leave `whister.css`, `whister.js`, and `release-links.js` in place. Keep the download hooks and fallback installer URLs. Do not remove `fonts/` or `images/home/` until nothing references them.
 
 | File | Used for |
 | --- | --- |
@@ -52,7 +120,8 @@ Most public pages use `whister.css`. Cache-busting query strings such as `?v=3` 
 
 | File | Used for |
 | --- | --- |
-| `whister.js` | Home-page intro, OS download handling, motion |
+| `whister.js` | Home-page intro, OS download handling, motion. Homepage quote animation lives in `home.js`. |
+| `home.js` | Homepage quote animation, status facts, gallery lightbox, and the old-site switch |
 | `release-links.js` | Reads `releases/latest.json` and fills `[data-release-*]` links |
 | `site-nav.js` | Mobile nav toggle. Include it on pages that use the shared navbar |
 | `forum-config.js` | Forum API base, preview host detection, Discussions URL |

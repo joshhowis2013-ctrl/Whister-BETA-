@@ -15,17 +15,30 @@
     <meta name="twitter:title" content="Download Whister">
     <meta name="twitter:description" content="A private, Chromium-based browser with its own new tab, settings, and search.">
     <title>Download Whister</title>
+    <script>
+        (function () {
+            var classic = false;
+            try { classic = localStorage.getItem('whisterHomeDesign') === 'classic'; } catch (e) {}
+            document.documentElement.classList.add(classic ? 'home-classic' : 'home-new');
+        })();
+    </script>
     <link rel="icon" type="image/png" href="whister-logo.png">
     <link rel="preload" href="fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="whister.css?v=3">
-    <link rel="stylesheet" href="home.css?v=6">
+    <link rel="stylesheet" href="home.css?v=8">
+    <link rel="stylesheet" href="home-classic.css?v=2">
     <link rel="stylesheet" href="discussions.css">
     <link rel="stylesheet" href="ie.css?v=3">
     <script src="release-links.js"></script>
     <script src="whister.js?v=3"></script>
 </head>
-<body class="home">
+<body>
+    <script>
+        if (document.documentElement.classList.contains('home-new')) {
+            document.body.classList.add('home');
+        }
+    </script>
     <a class="home-skip" href="#main">Skip to content</a>
 
     <div class="ie-browser-alert" role="alert">
@@ -255,10 +268,19 @@
                 <p>A greeting, the time, and your search, with a few choices to make the page yours.</p>
             </div>
             </div>
-            <figure class="home-shot">
+            <figure class="home-shot home-new-only">
                 <img src="images/home/new-tab.webp" width="1280" height="800" alt="Whister new tab page with a greeting, clock, search engine choice, and bookmarks heading" loading="lazy" decoding="async">
-                <figcaption>Captured from the Whister new tab page files. Weather shows as unavailable in this capture because the page was opened outside the browser.</figcaption>
+                <figcaption>New tab</figcaption>
             </figure>
+            <div class="nt-mock home-classic-only" aria-hidden="true">
+                <div class="nt-bar"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="nt-tab">New tab</span></div>
+                <div class="nt-body">
+                    <h3 class="nt-greeting">Good evening</h3>
+                    <div class="nt-time">7:18 PM</div>
+                    <div class="nt-search">Search the web <b>Your engine</b></div>
+                    <div class="nt-weather"><strong>W</strong><span>Choose a background<br>Set your accent</span></div>
+                </div>
+            </div>
             </div>
         </section>
 
@@ -267,36 +289,50 @@
             <div class="section-header">
                 <span class="pill-badge">Pictures</span>
                 <h2>Setup, settings, and the new tab</h2>
-                <p>These are real Whister screens. The setup shots are a preview of the upcoming setup. That setup was merged after Beta 4 and is not in the released installer.</p>
+                <p>A few real Whister screens. The setup pictures are a preview of the upcoming setup, so you will not see that setup in the current Beta 4 download yet. Open any picture to look closer.</p>
             </div>
             <div class="home-gallery">
                 <figure>
-                    <img src="images/home/setup-v5-1-welcome.webp" width="1280" height="800" alt="Upcoming Whister setup welcome screen" loading="lazy" decoding="async">
-                    <figcaption>Preview of the upcoming setup: welcome</figcaption>
+                    <button class="home-gallery-open" type="button">
+                        <img src="images/home/setup-v5-1-welcome.webp" width="1280" height="800" alt="Upcoming Whister setup welcome screen" loading="lazy" decoding="async">
+                    </button>
+                    <figcaption>Welcome</figcaption>
                 </figure>
                 <figure>
-                    <img src="images/home/setup-v5-3-search.webp" width="1280" height="800" alt="Upcoming Whister setup screen for choosing Google, Bing, DuckDuckGo, or Brave" loading="lazy" decoding="async">
-                    <figcaption>Preview of the upcoming setup: search</figcaption>
+                    <button class="home-gallery-open" type="button">
+                        <img src="images/home/setup-v5-3-search.webp" width="1280" height="800" alt="Upcoming Whister setup screen for choosing Google, Bing, DuckDuckGo, or Brave" loading="lazy" decoding="async">
+                    </button>
+                    <figcaption>Search</figcaption>
                 </figure>
                 <figure>
-                    <img src="images/home/setup-v5-5-filters.webp" width="1280" height="800" alt="Upcoming Whister setup screen for updating filter lists" loading="lazy" decoding="async">
-                    <figcaption>Preview of the upcoming setup: filters</figcaption>
+                    <button class="home-gallery-open" type="button">
+                        <img src="images/home/setup-v5-5-filters.webp" width="1280" height="800" alt="Upcoming Whister setup screen for updating filter lists" loading="lazy" decoding="async">
+                    </button>
+                    <figcaption>Filters</figcaption>
                 </figure>
                 <figure>
-                    <img src="images/home/setup-v5-6-bangs.webp" width="1280" height="800" alt="Upcoming Whister setup bangs screen" loading="lazy" decoding="async">
-                    <figcaption>Preview of the upcoming setup: bangs</figcaption>
+                    <button class="home-gallery-open" type="button">
+                        <img src="images/home/setup-v5-6-bangs.webp" width="1280" height="800" alt="Upcoming Whister setup bangs screen" loading="lazy" decoding="async">
+                    </button>
+                    <figcaption>Bangs</figcaption>
                 </figure>
                 <figure>
-                    <img src="images/home/setup-v5-7-features.webp" width="1280" height="800" alt="Upcoming Whister setup screen listing built-in blocking, the new tab, and no usage reports" loading="lazy" decoding="async">
-                    <figcaption>Preview of the upcoming setup: features</figcaption>
+                    <button class="home-gallery-open" type="button">
+                        <img src="images/home/setup-v5-7-features.webp" width="1280" height="800" alt="Upcoming Whister setup screen listing built-in blocking, the new tab, and no usage reports" loading="lazy" decoding="async">
+                    </button>
+                    <figcaption>Features</figcaption>
                 </figure>
                 <figure>
-                    <img src="images/home/setup-v6-import.webp" width="1280" height="800" alt="Upcoming Whister setup screen for bringing bookmarks from Chrome, Firefox, and Edge" loading="lazy" decoding="async">
-                    <figcaption>Preview of the upcoming setup: import</figcaption>
+                    <button class="home-gallery-open" type="button">
+                        <img src="images/home/setup-v6-import.webp" width="1280" height="800" alt="Upcoming Whister setup screen for bringing bookmarks from Chrome, Firefox, and Edge" loading="lazy" decoding="async">
+                    </button>
+                    <figcaption>Import</figcaption>
                 </figure>
                 <figure>
-                    <img src="images/home/settings-appearance.webp" width="1280" height="800" alt="Whister settings appearance page with theme, bookmarks bar, and text size controls" loading="lazy" decoding="async">
-                    <figcaption>Captured from the Whister settings page files: Appearance</figcaption>
+                    <button class="home-gallery-open" type="button">
+                        <img src="images/home/settings-appearance.webp" width="1280" height="800" alt="Whister settings appearance page with theme, bookmarks bar, and text size controls" loading="lazy" decoding="async">
+                    </button>
+                    <figcaption>Appearance</figcaption>
                 </figure>
             </div>
         </section>
@@ -612,6 +648,10 @@
         <div class="wf-footer-copyright">
             <p>&copy; 2026 Whister Software. All rights reserved.</p>
             <p>Whister Beta 1</p>
+            <p class="home-design-switch">
+                <button class="home-design-new" type="button" data-home-design="classic">Switch to the old site</button>
+                <button class="home-design-classic home-classic-only" type="button" data-home-design="new">Switch to the new site</button>
+            </p>
         </div>
     </footer>
     <script>
@@ -626,6 +666,6 @@
         fetch('https://assets.mailerlite.com/jsonp/2662758/forms/199683029547878222/takel');
     </script>
 <script src="site-nav.js"></script>
-<script src="home.js?v=2"></script>
+<script src="home.js?v=4"></script>
 </body>
 </html>

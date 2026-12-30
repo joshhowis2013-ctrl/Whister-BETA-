@@ -189,11 +189,150 @@
     });
   }
 
+  function initDesignSwitch() {
+    document.querySelectorAll('[data-home-design]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var next = button.getAttribute('data-home-design') === 'classic' ? 'classic' : 'new';
+        try { localStorage.setItem('whisterHomeDesign', next); } catch (e) {}
+        window.location.reload();
+      });
+    });
+  }
+
+  function initLightbox() {
+    var gallery = document.querySelector('.home-gallery');
+    if (!gallery) { return; }
+    var buttons = Array.prototype.slice.call(gallery.querySelectorAll('.home-gallery-open'));
+    if (!buttons.length) { return; }
+
+    var overlay = document.createElement('div');
+    overlay.className = 'home-lightbox';
+    overlay.hidden = true;
+
+    var dialog = document.createElement('div');
+    dialog.className = 'home-lightbox-dialog';
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-labelledby', 'home-lightbox-caption');
+
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'home-lightbox-close';
+    closeBtn.setAttribute('aria-label', 'Close picture');
+    closeBtn.textContent = '×';
+
+    var prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'home-lightbox-prev';
+    prevBtn.setAttribute('aria-label', 'Previous picture');
+    prevBtn.textContent = '‹';
+
+    var nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'home-lightbox-next';
+    nextBtn.setAttribute('aria-label', 'Next picture');
+    nextBtn.textContent = '›';
+
+    var figure = document.createElement('figure');
+    var image = document.createElement('img');
+    var caption = document.createElement('figcaption');
+    caption.id = 'home-lightbox-caption';
+    figure.appendChild(image);
+    figure.appendChild(caption);
+
+    dialog.appendChild(closeBtn);
+    dialog.appendChild(prevBtn);
+    dialog.appendChild(figure);
+    dialog.appendChild(nextBtn);
+    overlay.appendChild(dialog);
+    document.body.appendChild(overlay);
+
+    var index = 0;
+    var lastFocus = null;
+
+    function items() {
+      return buttons.map(function (button) {
+        var img = button.querySelector('img');
+        var fig = button.closest('figure');
+        var cap = fig ? fig.querySelector('figcaption') : null;
+        return {
+          src: img ? img.getAttribute('src') : '',
+          alt: img ? img.getAttribute('alt') : '',
+          caption: cap ? cap.textContent : ''
+        };
+      });
+    }
+
+    function show(nextIndex) {
+      var list = items();
+      index = (nextIndex + list.length) % list.length;
+      image.src = list[index].src;
+      image.alt = list[index].alt;
+      caption.textContent = list[index].caption;
+    }
+
+    function focusables() {
+      return [closeBtn, prevBtn, nextBtn];
+    }
+
+    function open(nextIndex, opener) {
+      lastFocus = opener || document.activeElement;
+      show(nextIndex);
+      overlay.hidden = false;
+      overlay.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+      closeBtn.focus();
+    }
+
+    function close() {
+      overlay.classList.remove('is-open');
+      overlay.hidden = true;
+      document.body.style.overflow = '';
+      if (lastFocus && typeof lastFocus.focus === 'function') { lastFocus.focus(); }
+    }
+
+    buttons.forEach(function (button, buttonIndex) {
+      button.addEventListener('click', function () { open(buttonIndex, button); });
+    });
+
+    closeBtn.addEventListener('click', close);
+    prevBtn.addEventListener('click', function () { show(index - 1); });
+    nextBtn.addEventListener('click', function () { show(index + 1); });
+    overlay.addEventListener('click', function (event) {
+      if (event.target === overlay) { close(); }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (!overlay.classList.contains('is-open')) { return; }
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        show(index - 1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        show(index + 1);
+      } else if (event.key === 'Tab') {
+        var nodes = focusables();
+        var current = nodes.indexOf(document.activeElement);
+        event.preventDefault();
+        if (event.shiftKey) {
+          nodes[(current <= 0 ? nodes.length : current) - 1].focus();
+        } else {
+          nodes[(current + 1) % nodes.length].focus();
+        }
+      }
+    });
+  }
+
   ready(function () {
-    if (!document.body.classList.contains('home')) { return; }
+    initDesignSwitch();
+    if (!document.documentElement.classList.contains('home-new')) { return; }
     initHomeTyping();
     initTestimonial();
     initStatusFacts();
     initChecksumCopy();
+    initLightbox();
   });
 })();
