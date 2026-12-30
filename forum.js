@@ -5,7 +5,8 @@
 
   function mountPreviewSignIn() {
     var host = document.getElementById("forum-preview-signin");
-    if (!host || !config.preview || document.getElementById("forum-login-link")) return;
+    if (!host || !config.preview || host.dataset.ready === "1") return;
+    host.dataset.ready = "1";
     host.hidden = false;
     var form = document.createElement("form");
     form.className = "forum-form";
@@ -658,6 +659,33 @@
     return new URL("community.html", location.href).href;
   }
 
+  function productionAllowsReturn(url) {
+    try {
+      var parsed = new URL(url);
+      if (parsed.protocol !== "https:" || parsed.username || parsed.password) return false;
+      if (parsed.origin === "https://whisterbeta.whisterbrowser.com") return true;
+      return /^[a-z0-9-]+-whisterbeta\.joshhowis2013\.workers\.dev$/i.test(parsed.hostname);
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function productionReturnUrl() {
+    var target = forumReturnUrl();
+    if (productionAllowsReturn(target)) return target;
+    return "https://whisterbeta.whisterbrowser.com/community";
+  }
+
+  async function previewApiOnline() {
+    if (!config.preview) return false;
+    try {
+      var response = await fetch(API + "/api/categories", { credentials: "include" });
+      return response.ok;
+    } catch (error) {
+      return false;
+    }
+  }
+
   function showSignedIn(user) {
     var session = document.getElementById("forum-login-session");
     var name = document.getElementById("forum-login-name");
@@ -690,7 +718,13 @@
     var form = document.getElementById("forum-name-form");
     if (!status || !link) return;
     link.hidden = false;
-    link.href = "https://forum-api.whisterbrowser.com/api/auth/login?return_to=" + encodeURIComponent(forumReturnUrl());
+    var previewOnline = config.preview ? await previewApiOnline() : false;
+    if (config.preview && previewOnline) {
+      mountPreviewSignIn();
+      link.href = API + "/api/auth/login?return_to=" + encodeURIComponent(forumReturnUrl());
+    } else {
+      link.href = "https://forum-api.whisterbrowser.com/api/auth/login?return_to=" + encodeURIComponent(productionReturnUrl());
+    }
     var already = document.getElementById("forum-login-already");
     var proceed = document.getElementById("forum-login-continue");
     if (proceed) proceed.href = forumReturnUrl();
@@ -767,7 +801,11 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    mountPreviewSignIn();
+    if (config.preview && !document.getElementById("forum-login-link")) {
+      previewApiOnline().then(function (online) {
+        if (online) mountPreviewSignIn();
+      });
+    }
     loadForumAccount();
     loadLogin();
     loadBadgeExplainer();
