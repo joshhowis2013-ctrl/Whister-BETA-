@@ -5,7 +5,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Whister is a private, Chromium-based browser with its own new tab, settings and setup. Choose your search engine, keep your data yours.">
-    <meta name="theme-color" content="#071426">
+    <meta name="theme-color" content="#0d0e15">
     <meta property="og:title" content="Download Whister">
     <meta property="og:description" content="A private, Chromium-based browser with its own new tab, settings, and search.">
     <meta property="og:type" content="website">
@@ -16,13 +16,17 @@
     <meta name="twitter:description" content="A private, Chromium-based browser with its own new tab, settings, and search.">
     <title>Download Whister</title>
     <link rel="icon" type="image/png" href="whister-logo.png">
+    <link rel="preload" href="fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="whister.css?v=3">
+    <link rel="stylesheet" href="home.css?v=4">
     <link rel="stylesheet" href="discussions.css">
     <link rel="stylesheet" href="ie.css?v=3">
     <script src="release-links.js"></script>
     <script src="whister.js?v=2"></script>
 </head>
-<body>
+<body class="home">
+    <a class="home-skip" href="#main">Skip to content</a>
 
     <div class="ie-browser-alert" role="alert">
         Internet Explorer is no longer supported, so this page is shown in a simplified form. For the full experience, open it in a modern browser such as Microsoft Edge.
@@ -69,33 +73,11 @@
         </div>
     </header>
 
-    <main>
-        <aside class="browser-status-notice" role="note" aria-labelledby="beta-release-title">
-            <div class="browser-status-copy">
-                <span class="browser-status-label"><span class="browser-status-dot" aria-hidden="true"></span>Version update</span>
-                <h2 id="beta-release-title">Beta 4 is here</h2>
-                <p>Beta 4 is the current Windows release. uBlock Origin stays included. If you installed uBlock Origin Lite separately, remove that extra copy before you install this version.</p>
-            </div>
-            <a class="browser-status-link" href="blog/beta-4-release.html">Read the release update <span aria-hidden="true">&rarr;</span></a>
-        </aside>
-        <aside class="browser-status-notice security-high-notice" role="note" aria-labelledby="installer-update-title">
-            <div class="browser-status-copy">
-                <span class="browser-status-label"><span class="browser-status-dot" aria-hidden="true"></span>Security notice · HIGH</span>
-                <h2 id="installer-update-title">A smoother, safer Whister setup is on the way</h2>
-                <p>The next setup improves download and extraction progress, verifies signed release metadata, and reports installation activity more clearly.</p>
-            </div>
-            <a class="browser-status-link" href="security.html">Security log <span aria-hidden="true">&rarr;</span></a>
-        </aside>
-        <details class="browser-status-more">
-            <summary>More updates</summary>
-            <p>Whister Blocker is retired. uBlock Origin remains the built-in content blocker. <a href="blog/ublock-origin.html">Read the blocker notes</a>.</p>
-            <p>Beta 4 is still pre-release software while final production validation continues. <a href="blog/beta-4-release.html">Release notes</a>.</p>
-            <p>Merry Christmas from Whister. <a href="blog/merry-christmas-2026.html">Read the holiday message</a>.</p>
-        </details>
-
+    <main id="main">
         <!-- HERO -->
         <section class="download-container">
             <div class="download-content" id="hero-content-panel">
+                <img class="home-hero-logo" src="whister-logo.png" width="88" height="86" alt="">
                 <span class="pill-badge">Private &middot; Chromium-based &middot; Yours</span>
                 <h1>A browser that feels <em>like yours.</em></h1>
                 <p>Whister is a privacy-focused browser with its own new tab, its own settings and a search engine you choose. No sign-in, no fuss.</p>
@@ -118,6 +100,28 @@
             </div>
             <iframe name="download-bridge" title="Download helper" style="display:none;width:0;height:0;border:0;"></iframe>
         </section>
+        <aside class="browser-status-notice" role="note" aria-labelledby="beta-release-title">
+            <div class="browser-status-copy">
+                <span class="browser-status-label"><span class="browser-status-dot" aria-hidden="true"></span>Version update</span>
+                <h2 id="beta-release-title">Beta 4 is here</h2>
+                <p>Beta 4 is the current Windows release. uBlock Origin stays included. If you installed uBlock Origin Lite separately, remove that extra copy before you install this version.</p>
+            </div>
+            <a class="browser-status-link" href="blog/beta-4-release.html">Read the release update <span aria-hidden="true">&rarr;</span></a>
+        </aside>
+        <aside class="browser-status-notice security-high-notice" role="note" aria-labelledby="installer-update-title">
+            <div class="browser-status-copy">
+                <span class="browser-status-label"><span class="browser-status-dot" aria-hidden="true"></span>Security notice · HIGH</span>
+                <h2 id="installer-update-title">A smoother, safer Whister setup is on the way</h2>
+                <p>The next setup improves download and extraction progress, verifies signed release metadata, and reports installation activity more clearly.</p>
+            </div>
+            <a class="browser-status-link" href="security.html">Security log <span aria-hidden="true">&rarr;</span></a>
+        </aside>
+        <details class="browser-status-more">
+            <summary>More updates</summary>
+            <p>Whister Blocker is retired. uBlock Origin remains the built-in content blocker. <a href="blog/ublock-origin.html">Read the blocker notes</a>.</p>
+            <p>Beta 4 is still pre-release software while final production validation continues. <a href="blog/beta-4-release.html">Release notes</a>.</p>
+            <p>Merry Christmas from Whister. <a href="blog/merry-christmas-2026.html">Read the holiday message</a>.</p>
+        </details>
         <!-- PLATFORMS -->
         <section class="section-container reveal-hidden" id="all-platforms">
             <div class="section-header">
@@ -160,6 +164,22 @@
                 <h2>Built for people, not trackers</h2>
                 <p>Whister starts from Chromium and takes out what you didn&rsquo;t ask for.</p>
             </div>
+            <div class="features-layout">
+            <div class="features-visual" aria-hidden="true">
+                <svg class="home-illo" viewBox="0 0 440 320">
+                    <defs>
+                        <radialGradient id="homeShieldGlow" cx="50%" cy="42%" r="55%"><stop offset="0" stop-color="#5eead4" stop-opacity=".28"/><stop offset="1" stop-color="#042f2e" stop-opacity="0"/></radialGradient>
+                        <linearGradient id="homeShieldFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".45" stop-color="#0f766e"/><stop offset="1" stop-color="#083532"/></linearGradient>
+                        <linearGradient id="homeShieldRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ccfbf1"/><stop offset="1" stop-color="#0f766e"/></linearGradient>
+                        <linearGradient id="homeShieldInner" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#134e4a"/><stop offset="1" stop-color="#042f2e"/></linearGradient>
+                    </defs>
+                    <ellipse cx="220" cy="292" rx="128" ry="14" fill="#000" opacity=".22"/>
+                    <circle cx="220" cy="156" r="118" fill="url(#homeShieldGlow)"/>
+                    <path d="M220 28 L338 74 V146 C338 214 292 258 220 282 C148 258 102 214 102 146 V74 Z" fill="url(#homeShieldFace)" stroke="url(#homeShieldRim)" stroke-width="5"/>
+                    <path d="M220 50 L314 88 V146 C314 198 278 234 220 254 C162 234 126 198 126 146 V88 Z" fill="url(#homeShieldInner)" opacity=".92"/>
+                    <path d="M176 150 l28 28 62-70" fill="none" stroke="#ccfbf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
             <div class="features-grid">
                 <div class="feature-card">
                     <div class="feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
@@ -192,14 +212,18 @@
                     <p>Built on a current Chromium engine, so sites work the way you expect and extensions stay available.</p>
                 </div>
             </div>
+            </div>
         </section>
 
         <!-- NEW TAB MOCK -->
         <section class="section-container reveal-hidden" id="newtab">
+            <div class="home-split">
+            <div>
             <div class="section-header">
                 <span class="pill-badge">The new tab</span>
                 <h2>Start every tab calmly</h2>
                 <p>A greeting, the time, and your search, with a few choices to make the page yours.</p>
+            </div>
             </div>
             <div class="nt-mock" aria-hidden="true">
                 <div class="nt-bar"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="nt-tab">New tab</span></div>
@@ -210,10 +234,13 @@
                     <div class="nt-weather"><strong>W</strong><span>Choose a background<br>Set your accent</span></div>
                 </div>
             </div>
+            </div>
         </section>
 
         <!-- BANGS -->
         <section class="section-container reveal-hidden" id="bangs-dashboard">
+            <div class="home-split">
+            <div>
             <div class="section-header">
                 <span class="pill-badge">Try it</span>
                 <h2>Jump straight to a site with Bangs</h2>
@@ -232,6 +259,38 @@
                     <button class="legend-pill" type="button" data-bang="!gh" style="font:inherit;"><strong>!gh</strong> GitHub</button>
                     <button class="legend-pill" type="button" data-bang="!r" style="font:inherit;"><strong>!r</strong> Reddit</button>
                 </div>
+            </div>
+            </div>
+            <div class="home-bangs-visual" aria-hidden="true">
+                <svg class="home-illo" viewBox="0 0 420 300">
+                    <defs>
+                        <linearGradient id="homeBangShell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2c3654"/><stop offset="1" stop-color="#141a2a"/></linearGradient>
+                    </defs>
+                    <ellipse cx="210" cy="274" rx="140" ry="12" fill="#000" opacity=".2"/>
+                    <rect x="34" y="28" width="352" height="232" rx="30" fill="url(#homeBangShell)" stroke="#4b5d86"/>
+                    <rect x="58" y="52" width="304" height="50" rx="18" fill="#0c1220"/>
+                    <circle cx="86" cy="77" r="9" fill="none" stroke="#93c5fd" stroke-width="2.2"/>
+                    <path d="M93 84l9 9" stroke="#93c5fd" stroke-width="2.2" stroke-linecap="round"/>
+                    <rect x="114" y="71" width="86" height="12" rx="6" fill="#334155"/>
+                    <g transform="translate(64 132)">
+                        <rect width="88" height="92" rx="22" fill="#1b2538"/>
+                        <circle cx="44" cy="40" r="22" fill="#ef4444"/>
+                        <path d="M38 30l18 10-18 10z" fill="#fff"/>
+                        <rect x="24" y="70" width="40" height="8" rx="4" fill="#334155"/>
+                    </g>
+                    <g transform="translate(166 132)">
+                        <rect width="88" height="92" rx="22" fill="#1b2538"/>
+                        <path d="M30 54l-12-12 12-12M58 30l12 12-12 12" fill="none" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
+                        <rect x="24" y="70" width="40" height="8" rx="4" fill="#334155"/>
+                    </g>
+                    <g transform="translate(268 132)">
+                        <rect width="88" height="92" rx="22" fill="#1b2538"/>
+                        <path d="M28 28h32v40H28z" fill="none" stroke="#fde68a" stroke-width="3"/>
+                        <path d="M36 40h16M36 50h16M36 60h10" stroke="#fde68a" stroke-width="2"/>
+                        <rect x="24" y="70" width="40" height="8" rx="4" fill="#334155"/>
+                    </g>
+                </svg>
+            </div>
             </div>
         </section>
 
@@ -456,7 +515,6 @@
                 <p>Join And discuss about anything! About whister and a decicated channel to talk about anything i guess</p>
                 <a href="https://discord.gg/DVqA6vjcqb" class="btn-download">Join our discord</a>
             </div>
-        </div> 
         </section>
         
     </main>
