@@ -5,7 +5,7 @@
     <link>https://whisterbeta.whisterbrowser.com/security-incidents.html</link>
     <description>Public Whister security incidents, including severity, status, and summary.</description>
     <language>en</language>
-    <lastBuildDate>Tue, 29 Dec 2026 19:21:49 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 10:21:53 +0000</lastBuildDate>
     <item>
       <title>Installer keeps an existing Whister updater instead of replacing it</title>
       <link>https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-29-installer-keeps-an-existing-whister-updater-instead-of-replacing-it-21a0fc96</link>
@@ -100,7 +100,7 @@
       <guid isPermaLink="true">https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-20-browser-update-manifest-signature-bypass-b141454c</guid>
       <pubDate>Sun, 20 Dec 2026 15:56:55 +0000</pubDate>
       <category>CRITICAL</category>
-      <description>Severity: CRITICAL. Status: Partially resolved. The built-in Whister settings update flow validates only the HTTPS host, version, URL, size, and server-provided SHA-256. It does not verify the manifest signature or the downloaded installer Authenticode signature before launching the installer. If the update origin or serving infrastructure is compromised, an attacker could deliver arbitrary code that executes under the browser user account when the user installs an update. Remediation: verify the embedded manifest signature and pinned Authenticode signer, or delegate installation to the hardened updater path.</description>
+      <description>Severity: CRITICAL. Status: Open. The built-in Whister settings update flow validates only the HTTPS host, version, URL, size, and server-provided SHA-256. It does not verify the manifest signature or the downloaded installer Authenticode signature before launching the installer. If the update origin or serving infrastructure is compromised, an attacker could deliver arbitrary code that executes under the browser user account when the user installs an update. Remediation: verify the embedded manifest signature and pinned Authenticode signer, or delegate installation to the hardened updater path.</description>
     </item>
     <item>
       <title>Online installer security incident</title>
