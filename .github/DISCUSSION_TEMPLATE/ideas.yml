@@ -1,0 +1,17 @@
+name: Idea
+description: Suggest an improvement for Whister.
+title: "[Idea]: "
+labels: []
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea
+      description: What should change, and why would it help?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Optional examples, screenshots, or related discussions.

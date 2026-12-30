@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Read and reply to a Whister community thread.">
+    <title>Thread · Whister Community</title>
+    <link rel="icon" type="image/png" href="whister-logo.png">
+    <link rel="stylesheet" href="whister.css?v=3">
+    <link rel="stylesheet" href="forum.css?v=3">
+    <link rel="stylesheet" href="discussions.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-left">
+            <div class="logo"><a href="index.html" aria-label="Whister home"><img src="whister-logo.png" width="30" height="30" alt="">Whister</a></div>
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="community.html" class="active">Community</a>
+                <a href="security.html">Security</a>
+            </nav>
+        </div>
+            <div class="forum-account" id="forum-account"></div>
+    </header>
+    <main class="forum-shell">
+        <p><a href="community.html">Back to community</a></p>
+        <div id="forum-preview-signin" hidden></div>
+        <div id="forum-thread">Loading thread…</div>
+        <dialog class="forum-dialog" id="forum-report" hidden>
+            <form method="dialog" id="forum-report-form" class="forum-form">
+                <h2>Report post</h2>
+                <label>Reason
+                    <select name="reason">
+                        <option value="spam">Spam</option>
+                        <option value="abuse">Abuse</option>
+                        <option value="off-topic">Off-topic</option>
+                        <option value="security">Security</option>
+                        <option value="other">Other</option>
+                    </select>
+                </label>
+                <label>Details<textarea name="details" rows="3"></textarea></label>
+                <button class="forum-button primary" type="submit">Send report</button>
+            </form>
+        </dialog>
+    </main>
+    <aside class="discussions-banner">
+        <div class="discussions-aurora" aria-hidden="true"><span class="one"></span><span class="two"></span><span class="three"></span></div>
+        <div class="discussions-banner-copy">
+        <h2>Still not what you're looking for?</h2>
+        <p>Ask, suggest an idea, or show off on GitHub Discussions.</p>
+        <a href="discussions.html">Open Discussions</a>
+        </div>
+    </aside>
+    <script src="community-icons.js"></script>
+    <script src="forum-config.js"></script>
+    <script src="forum.js?v=2"></script>
+    <script src="site-nav.js"></script>
+</body>
+</html>
