@@ -426,7 +426,10 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ body: area.value, turnstile_token: turnstileToken() })
-      }).then(loadThread).catch(function (error) {
+      }).then(function () {
+        loadForumAccount();
+        return loadThread();
+      }).catch(function (error) {
         showError(document.getElementById("forum-thread"), error);
       });
     });
