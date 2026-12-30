@@ -63,9 +63,23 @@ jobs:
     if: ${{ github.event_name != 'release' || github.event.release.draft == false }}
     runs-on: ubuntu-latest
     steps:
+      - name: Detect whether both App secrets exist
+        id: app-secrets
+        env:
+          APP_ID: ${{ secrets.WHISTER_RELEASES_APP_ID }}
+          APP_KEY: ${{ secrets.WHISTER_RELEASES_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -n "${APP_ID}" ] && [ -n "${APP_KEY}" ]; then
+            echo "configured=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "configured=false" >> "${GITHUB_OUTPUT}"
+            echo "WHISTER_RELEASES_APP_ID or WHISTER_RELEASES_PRIVATE_KEY is missing; using GITHUB_TOKEN."
+          fi
+
       - name: Create the whister-releases app token when secrets exist
         id: app-token
-        if: ${{ secrets.WHISTER_RELEASES_APP_ID != '' && secrets.WHISTER_RELEASES_PRIVATE_KEY != '' }}
+        if: ${{ steps.app-secrets.outputs.configured == 'true' }}
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           app-id: ${{ secrets.WHISTER_RELEASES_APP_ID }}
@@ -82,24 +96,35 @@ jobs:
         if: ${{ github.event_name == 'release' }}
         run: python3 scripts/payload-from-release.py
 
-      - name: Validate the payload and verify the installer
+      - name: Select payload fields for this event
+        id: payload
+        if: ${{ github.event_name != 'release' || steps.release-payload.outputs.skip != 'true' }}
         env:
-          RELEASE_VERSION: ${{ steps.release-payload.outputs.version || github.event.client_payload.version || inputs.version }}
-          RELEASE_TAG: ${{ steps.release-payload.outputs.tag || github.event.client_payload.tag || inputs.tag }}
-          RELEASE_NAME: ${{ steps.release-payload.outputs.name || github.event.client_payload.name || inputs.name }}
-          RELEASE_CHANNEL: ${{ steps.release-payload.outputs.channel || github.event.client_payload.channel || inputs.channel }}
-          RELEASE_PRERELEASE: ${{ steps.release-payload.outputs.prerelease || github.event.client_payload.prerelease || inputs.prerelease }}
-          RELEASE_WINDOWS_URL: ${{ steps.release-payload.outputs.windows_installer_url || github.event.client_payload.windows_installer_url || inputs.windows_installer_url }}
-          RELEASE_SHA256: ${{ steps.release-payload.outputs.windows_installer_sha256 || github.event.client_payload.windows_installer_sha256 || inputs.windows_installer_sha256 }}
-          RELEASE_SIZE: ${{ steps.release-payload.outputs.windows_installer_size || github.event.client_payload.windows_installer_size || inputs.windows_installer_size }}
-          RELEASE_MACOS_URL: ${{ steps.release-payload.outputs.macos_installer_url || github.event.client_payload.macos_installer_url || inputs.macos_installer_url }}
-          RELEASE_URL: ${{ steps.release-payload.outputs.release_url || github.event.client_payload.release_url || inputs.release_url }}
-          RELEASE_PUBLISHED_AT: ${{ steps.release-payload.outputs.published_at || github.event.client_payload.published_at || inputs.published_at }}
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_OUTPUTS: ${{ toJSON(steps.release-payload.outputs) }}
+          CLIENT_PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+          DISPATCH_INPUTS: ${{ toJSON(inputs) }}
+        run: python3 scripts/select-download-payload.py
+
+      - name: Validate the payload and verify the installer
+        if: ${{ github.event_name != 'release' || steps.release-payload.outputs.skip != 'true' }}
+        env:
+          RELEASE_VERSION: ${{ steps.payload.outputs.version }}
+          RELEASE_TAG: ${{ steps.payload.outputs.tag }}
+          RELEASE_NAME: ${{ steps.payload.outputs.name }}
+          RELEASE_CHANNEL: ${{ steps.payload.outputs.channel }}
+          RELEASE_PRERELEASE: ${{ steps.payload.outputs.prerelease }}
+          RELEASE_WINDOWS_URL: ${{ steps.payload.outputs.windows_installer_url }}
+          RELEASE_SHA256: ${{ steps.payload.outputs.windows_installer_sha256 }}
+          RELEASE_SIZE: ${{ steps.payload.outputs.windows_installer_size }}
+          RELEASE_MACOS_URL: ${{ steps.payload.outputs.macos_installer_url }}
+          RELEASE_URL: ${{ steps.payload.outputs.release_url }}
+          RELEASE_PUBLISHED_AT: ${{ steps.payload.outputs.published_at }}
           RELEASE_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.apply != true && 'true' || 'false' }}
         run: python3 scripts/update-download-links.py
 
       - name: Commit the verified download links
-        if: ${{ github.event_name == 'repository_dispatch' || github.event_name == 'release' || inputs.apply == true }}
+        if: ${{ (github.event_name == 'repository_dispatch' || github.event_name == 'release' || inputs.apply == true) && (github.event_name != 'release' || steps.release-payload.outputs.skip != 'true') }}
         env:
           APP_TOKEN_CREATED: ${{ steps.app-token.outcome }}
         run: |

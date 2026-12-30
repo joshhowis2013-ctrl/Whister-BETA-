@@ -12,12 +12,32 @@ import urllib.request
 from pathlib import Path
 
 VERSION_RE = re.compile(r"^[0-9.]+$")
-FILE_VERSION_RE = re.compile(r"(\d+(?:\.\d+)+)")
+TAG_VERSION_RE = re.compile(r"^v?(\d+(?:\.\d+)+)$")
+INSTALLER_NAME_RE = re.compile(r"^WhisterAnimatedSetup-(\d+\.\d+\.\d+\.\d+)\.exe$")
+CHANNEL_NOTE_RE = re.compile(r"(?im)^channel:\s*(beta|stable)\s*$")
 
 
 def fail(message: str) -> None:
     print(message, file=sys.stderr)
     raise SystemExit(1)
+
+
+def write_outputs(outputs: dict[str, str]) -> None:
+    output_path = os.environ.get("GITHUB_OUTPUT")
+    if not output_path:
+        print(json.dumps(outputs, indent=2))
+        return
+    with open(output_path, "a", encoding="utf-8") as handle:
+        for key, value in outputs.items():
+            if "\n" in value:
+                fail(f"{key} contains a newline")
+            handle.write(f"{key}={value}\n")
+
+
+def skip(message: str) -> None:
+    print(message)
+    write_outputs({"skip": "true"})
+    raise SystemExit(0)
 
 
 def download_sha256(url: str) -> tuple[str, int]:
@@ -34,6 +54,38 @@ def download_sha256(url: str) -> tuple[str, int]:
     return digest.hexdigest(), size
 
 
+def installer_assets(assets: list) -> list:
+    matches = []
+    for asset in assets:
+        name = str(asset.get("name") or "")
+        if name.startswith("WhisterAnimatedSetup-") and name.endswith(".exe"):
+            matches.append(asset)
+    return matches
+
+
+def derive_version(tag: str, installer_name: str) -> str:
+    tag_match = TAG_VERSION_RE.fullmatch(tag.strip())
+    tag_version = tag_match.group(1) if tag_match else ""
+    file_match = INSTALLER_NAME_RE.fullmatch(installer_name)
+    file_version = file_match.group(1) if file_match else ""
+    if tag_version and VERSION_RE.fullmatch(tag_version):
+        return tag_version
+    if file_version:
+        return file_version
+    loose = re.search(r"(\d+(?:\.\d+)+)", installer_name)
+    return loose.group(1) if loose else ""
+
+
+def derive_channel(tag: str, name: str, body: str, prerelease: bool) -> str:
+    note = CHANNEL_NOTE_RE.search(body or "")
+    if note:
+        return note.group(1).lower()
+    label = f"{tag} {name}".lower()
+    if prerelease or "beta" in label:
+        return "beta"
+    return "stable"
+
+
 def main() -> None:
     event_path = os.environ.get("GITHUB_EVENT_PATH")
     if not event_path:
@@ -44,28 +96,23 @@ def main() -> None:
         fail("Draft releases do not update download links")
 
     assets = release.get("assets") or []
-    installers = [
-        asset for asset in assets
-        if str(asset.get("name") or "").startswith("WhisterAnimatedSetup-")
-        and str(asset.get("name") or "").endswith(".exe")
-    ]
+    installers = installer_assets(assets)
+    if len(installers) == 0:
+        skip("Release has no WhisterAnimatedSetup-*.exe asset; skipping download-link update")
     if len(installers) != 1:
         fail("Release must contain exactly one WhisterAnimatedSetup-*.exe asset")
 
     installer = installers[0]
+    installer_name = str(installer.get("name") or "")
     url = installer.get("browser_download_url") or ""
     tag = str(release.get("tag_name") or "")
     name = str(release.get("name") or tag)
-    version = tag if VERSION_RE.fullmatch(tag) else ""
-    if not version:
-        match = FILE_VERSION_RE.search(str(installer.get("name") or ""))
-        version = match.group(1) if match else ""
+    version = derive_version(tag, installer_name)
     if not VERSION_RE.fullmatch(version):
         fail("Could not derive a version matching ^[0-9.]+$")
 
     prerelease = bool(release.get("prerelease"))
-    label = f"{tag} {name}".lower()
-    channel = "beta" if prerelease or "beta" in label else "stable"
+    channel = derive_channel(tag, name, str(release.get("body") or ""), prerelease)
 
     macos = None
     for asset in assets:
@@ -81,28 +128,22 @@ def main() -> None:
     else:
         sha256, size = download_sha256(url)
 
-    outputs = {
-        "version": version,
-        "tag": tag,
-        "name": name,
-        "channel": channel,
-        "prerelease": "true" if prerelease else "false",
-        "windows_installer_url": url,
-        "windows_installer_sha256": sha256,
-        "windows_installer_size": str(size),
-        "macos_installer_url": macos or "",
-        "release_url": str(release.get("html_url") or ""),
-        "published_at": str(release.get("published_at") or ""),
-    }
-    output_path = os.environ.get("GITHUB_OUTPUT")
-    if not output_path:
-        print(json.dumps(outputs, indent=2))
-        return
-    with open(output_path, "a", encoding="utf-8") as handle:
-        for key, value in outputs.items():
-            if "\n" in value:
-                fail(f"{key} contains a newline")
-            handle.write(f"{key}={value}\n")
+    write_outputs(
+        {
+            "skip": "false",
+            "version": version,
+            "tag": tag,
+            "name": name,
+            "channel": channel,
+            "prerelease": "true" if prerelease else "false",
+            "windows_installer_url": url,
+            "windows_installer_sha256": sha256,
+            "windows_installer_size": str(size),
+            "macos_installer_url": macos or "",
+            "release_url": str(release.get("html_url") or ""),
+            "published_at": str(release.get("published_at") or ""),
+        }
+    )
 
 
 if __name__ == "__main__":
