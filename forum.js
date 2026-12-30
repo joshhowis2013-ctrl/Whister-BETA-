@@ -661,6 +661,8 @@
     if (!status || !link) return;
     if (config.preview) {
       link.hidden = true;
+      var pin = document.getElementById("forum-login-pin");
+      if (pin) pin.hidden = true;
       status.textContent = "Preview hosts use the preview sign-in box.";
     } else {
       link.href = API + "/api/auth/login?return_to=" + encodeURIComponent(forumReturnUrl());
