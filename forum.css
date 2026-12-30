@@ -27,4 +27,15 @@
 }
 .forum-reactions { display: flex; gap: 8px; margin-top: 8px; }
 .forum-dialog { border: 1px solid var(--border); border-radius: 14px; background: #0b1220; color: var(--text); padding: 16px; }
+.forum-account { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.forum-account a { color: var(--text); }
+.forum-badges { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.forum-avatar { width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; background: #2563eb; color: #fff; font-weight: 700; }
+.forum-badge { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; padding: 2px 7px; border-radius: 999px; border: 1px solid currentColor; font-size: 12px; }
+.forum-badge .category-icon { width: 14px; height: 14px; flex-basis: 14px; }
+.forum-login { max-width: 520px; margin: 48px auto; padding: 0 20px; }
+.forum-login-brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; margin-bottom: 18px; }
+.forum-login-brand small { display: block; color: var(--muted); }
+.forum-login-card h1 { margin: 6px 0; }
+.badge-grid { display: grid; gap: 10px; }
 @media (max-width: 760px) { .forum-grid { grid-template-columns: 1fr; } }

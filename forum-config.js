@@ -7,6 +7,6 @@
       : "https://forum-api.whisterbrowser.com",
     turnstileSiteKey: "",
     discussionsUrl: "https://github.com/joshhowis2013-ctrl/Whister-BETA-/discussions",
-    signInUrl: "security-login.html"
+    signInUrl: "forum-login.html"
   };
 })();

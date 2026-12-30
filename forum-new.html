@@ -18,6 +18,7 @@
                 <a href="security.html">Security</a>
             </nav>
         </div>
+            <div class="forum-account" id="forum-account"></div>
     </header>
     <main class="forum-shell">
         <h1>New thread</h1>
@@ -25,11 +26,12 @@
         <div id="forum-new-status"></div>
         <form class="forum-form" id="forum-new-form">
             <label>Category<select id="forum-category" name="category" required></select></label>
-            <label>Title<input name="title" required maxlength="140"></label>
+            <label>Title<input name="title" required minlength="5" maxlength="120"></label>
             <label>Post<textarea name="body" rows="8" required></textarea></label>
             <button class="forum-button primary" type="submit">Publish</button>
         </form>
     </main>
+    <script src="community-icons.js"></script>
     <script src="forum-config.js"></script>
     <script src="forum.js"></script>
     <script src="site-nav.js"></script>

@@ -1,7 +1,7 @@
 (function () {
   var config = window.WHISTER_FORUM || {};
   var API = config.apiBase || "https://forum-api.whisterbrowser.com";
-  var SIGN_IN = config.signInUrl || "security-login.html";
+  var SIGN_IN = config.signInUrl || "forum-login.html";
 
   function mountPreviewSignIn() {
     var host = document.getElementById("forum-preview-signin");
@@ -28,8 +28,11 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ display_name: input.value })
-      }).then(function () {
+      }).then(function (payload) {
+        rememberPreviewToken(payload && payload.token);
+        if (payload && payload.user) markForumNamed(payload.user);
         status.textContent = "Signed in for this preview.";
+        loadForumAccount();
       }).catch(function (error) {
         status.textContent = error.kind === "network"
           ? "Forum is launching soon."
@@ -100,10 +103,26 @@
     this.message = message;
   }
 
+  function previewToken() {
+    try { return sessionStorage.getItem("whisterForumPreviewToken") || ""; } catch (error) { return ""; }
+  }
+
+  function rememberPreviewToken(token) {
+    try {
+      if (token) sessionStorage.setItem("whisterForumPreviewToken", token);
+      else sessionStorage.removeItem("whisterForumPreviewToken");
+    } catch (error) {}
+  }
+
   async function api(path, options) {
     var response;
+    var request = Object.assign({ credentials: "include", redirect: "manual" }, options || {});
+    request.headers = Object.assign({}, request.headers || {});
+    if (config.preview && previewToken() && !request.headers.Authorization) {
+      request.headers.Authorization = "Bearer " + previewToken();
+    }
     try {
-      response = await fetch(API + path, Object.assign({ credentials: "include", redirect: "manual" }, options || {}));
+      response = await fetch(API + path, request);
     } catch (error) {
       throw new ForumError("network", "The forum could not be reached.");
     }
@@ -111,13 +130,50 @@
       throw new ForumError("auth", "Sign in to continue.");
     }
     if (response.status === 401) throw new ForumError("auth", "Sign in to continue.");
-    if (response.status === 403) throw new ForumError("banned", "This account cannot use the forum right now.");
     if (response.status === 429) throw new ForumError("rate", "Too many requests. Wait a moment and try again.");
     var type = response.headers.get("content-type") || "";
     if (!type.includes("application/json")) throw new ForumError("network", "The forum returned an unexpected response.");
     var payload = await response.json();
+    if (response.status === 403) {
+      var message = payload.error || "This account cannot use the forum right now.";
+      throw new ForumError(/banned/i.test(message) ? "banned" : "error", message);
+    }
     if (!response.ok) throw new ForumError("error", payload.error || "The forum request failed.");
     return payload;
+  }
+
+  function authorOf(item) {
+    return (item && item.author) || {};
+  }
+
+  function authorHandle(item) {
+    var author = authorOf(item);
+    return author.handle || item.author_handle || item.author || "";
+  }
+
+  function authorName(item) {
+    var author = authorOf(item);
+    return author.display_name || authorHandle(item) || "member";
+  }
+
+  function authorBadges(item) {
+    var author = authorOf(item);
+    return author.badges || item.author_badges || item.badges || [];
+  }
+
+  var currentUser = null;
+
+  function namedKey(user) {
+    return "whisterForumNamed:" + (user && user.id ? user.id : "");
+  }
+
+  function needsForumName(user) {
+    if (!user || !user.display_name) return true;
+    try { return localStorage.getItem(namedKey(user)) !== "1"; } catch (error) { return false; }
+  }
+
+  function markForumNamed(user) {
+    try { if (user && user.id) localStorage.setItem(namedKey(user), "1"); } catch (error) {}
   }
 
   function showLaunching(target) {
@@ -141,7 +197,7 @@
     box.textContent = (error && error.message) || "Something went wrong.";
     if (error && error.kind === "auth") {
       var link = el("a", "", " Sign in");
-      link.href = SIGN_IN;
+      link.href = SIGN_IN + "?return=" + encodeURIComponent(location.href);
       box.appendChild(link);
     }
     target.appendChild(box);
@@ -161,18 +217,17 @@
     threadsNode.textContent = "Loading threads…";
     try {
       var categories = listOf(await api("/api/categories"), "categories");
-      var threadsPayload = await api("/api/threads?sort=latest&limit=20");
-      var threads = listOf(threadsPayload, "threads");
       renderCategories(categoriesNode, categories);
 
       var params = new URLSearchParams(location.search);
       var category = params.get("category") || "";
       var sort = params.get("sort") || "latest";
-      if (category || sort !== "latest") {
-        threadsPayload = await api("/api/threads?category=" + encodeURIComponent(category) + "&sort=" + encodeURIComponent(sort) + "&limit=20");
-        threads = listOf(threadsPayload, "threads");
+      if (category) {
+        var threadsPayload = await api("/api/threads?category=" + encodeURIComponent(category) + "&sort=" + encodeURIComponent(sort) + "&limit=20");
+        renderThreads(threadsNode, listOf(threadsPayload, "threads"), threadsPayload.next_cursor || threadsPayload.cursor, category, sort);
+      } else {
+        renderThreads(threadsNode, await loadThreadsAcrossCategories(categories, sort), null);
       }
-      renderThreads(threadsNode, threads, threadsPayload.next_cursor || threadsPayload.cursor);
     } catch (error) {
       renderCategories(categoriesNode, FALLBACK_CATEGORIES);
       showError(threadsNode, error);
@@ -180,9 +235,12 @@
   }
 
   var FALLBACK_CATEGORIES = [
+    { name: "Announcements", slug: "announcements" },
+    { name: "General", slug: "general" },
     { name: "Help & Support", slug: "help-support" },
     { name: "Feature Requests", slug: "feature-requests" },
     { name: "Bug Reports", slug: "bug-reports" },
+    { name: "Show & Tell", slug: "show-and-tell" },
     { name: "Security", slug: "security" }
   ];
 
@@ -206,7 +264,24 @@
     target.appendChild(catList);
   }
 
-  function renderThreads(target, threads, cursor) {
+  async function loadThreadsAcrossCategories(categories, sort) {
+    var batches = await Promise.all(categories.map(function (category) {
+      return api("/api/threads?category=" + encodeURIComponent(category.slug) + "&sort=" + encodeURIComponent(sort || "latest") + "&limit=20")
+        .then(function (payload) { return listOf(payload, "threads"); })
+        .catch(function () { return []; });
+    }));
+    var threads = [];
+    batches.forEach(function (batch) { threads = threads.concat(batch); });
+    threads.sort(function (left, right) {
+      if (Boolean(left.pinned) !== Boolean(right.pinned)) return left.pinned ? -1 : 1;
+      var leftTime = Date.parse(left.last_post_at || left.created_at || 0) || 0;
+      var rightTime = Date.parse(right.last_post_at || right.created_at || 0) || 0;
+      return rightTime - leftTime;
+    });
+    return threads.slice(0, 20);
+  }
+
+  function renderThreads(target, threads, cursor, category, sort) {
     target.replaceChildren();
     if (!threads.length) {
       target.appendChild(el("p", "forum-state", "No threads yet."));
@@ -218,7 +293,8 @@
       var link = el("a", "", thread.title || "Untitled thread");
       link.href = "forum-thread.html?id=" + encodeURIComponent(thread.id);
       item.appendChild(link);
-      item.appendChild(el("div", "forum-meta", [thread.author_handle || thread.author || "", relativeTime(thread.updated_at || thread.created_at)].filter(Boolean).join(" · ")));
+      item.appendChild(el("div", "forum-meta", [authorName(thread), relativeTime(thread.last_post_at || thread.updated_at || thread.created_at)].filter(Boolean).join(" · ")));
+      item.appendChild(renderBadges(authorBadges(thread), 3));
       list.appendChild(item);
     });
     target.appendChild(list);
@@ -228,9 +304,8 @@
       more.addEventListener("click", async function () {
         more.disabled = true;
         try {
-          var params = new URLSearchParams(location.search);
-          var payload = await api("/api/threads?category=" + encodeURIComponent(params.get("category") || "") + "&sort=" + encodeURIComponent(params.get("sort") || "latest") + "&limit=20&cursor=" + encodeURIComponent(cursor));
-          renderThreads(target, threads.concat(listOf(payload, "threads")), payload.next_cursor || payload.cursor);
+          var payload = await api("/api/threads?category=" + encodeURIComponent(category || "") + "&sort=" + encodeURIComponent(sort || "latest") + "&limit=20&cursor=" + encodeURIComponent(cursor));
+          renderThreads(target, threads.concat(listOf(payload, "threads")), payload.next_cursor || payload.cursor, category, sort);
         } catch (error) {
           showError(target, error);
         }
@@ -249,6 +324,7 @@
     }
     target.textContent = "Loading thread…";
     try {
+      try { currentUser = ((await api("/api/auth/me")).user) || null; } catch (error) { currentUser = null; }
       var payload = await api("/api/threads/" + encodeURIComponent(id));
       renderThread(target, payload);
     } catch (error) {
@@ -265,9 +341,10 @@
     if (!posts.length) target.appendChild(el("p", "forum-state", "No posts yet."));
     posts.forEach(function (post) {
       var article = el("article", "forum-post" + (post.parent_id ? " reply" : ""));
-      var author = el("a", "", post.author_handle || post.author || "member");
-      author.href = "forum-user.html?handle=" + encodeURIComponent(post.author_handle || post.author || "");
+      var author = el("a", "", authorName(post));
+      author.href = "forum-user.html?handle=" + encodeURIComponent(authorHandle(post));
       article.appendChild(author);
+      article.appendChild(renderBadges(authorBadges(post), 3));
       article.appendChild(el("span", "forum-meta", " · " + relativeTime(post.created_at)));
       article.appendChild(safeMarkdown(post.body || ""));
       var reactions = el("div", "forum-reactions");
@@ -311,7 +388,8 @@
 
   function withinEditWindow(post) {
     var created = new Date(post.created_at).getTime();
-    return created && Date.now() - created <= 30 * 60 * 1000 && post.mine;
+    var mine = post.mine || (currentUser && authorHandle(post) && authorHandle(post) === currentUser.handle);
+    return created && Date.now() - created <= 30 * 60 * 1000 && mine && !post.removed;
   }
 
   function editPost(post) {
@@ -415,9 +493,9 @@
       target.replaceChildren();
       target.appendChild(el("h1", "", user.display_name || user.handle || handle));
       target.appendChild(el("p", "forum-meta", "@" + (user.handle || handle)));
-      var threads = listOf(payload, "threads");
-      if (!threads.length) target.appendChild(el("p", "forum-state", "No public threads yet."));
-      else renderThreads(target, threads);
+      if (user.joined) target.appendChild(el("p", "forum-meta", "Joined " + relativeTime(user.joined)));
+      if (user.post_count != null) target.appendChild(el("p", "forum-meta", user.post_count + " posts"));
+      target.appendChild(renderBadges(user.badges || payload.badges || [], 0));
     } catch (error) {
       showError(target, error);
     }
@@ -430,7 +508,7 @@
     try {
       var me = await api("/api/auth/me");
       var role = (me.user && me.user.role) || me.role;
-      if (role !== "mod" && role !== "admin") {
+      if (role !== "moderator" && role !== "admin") {
         target.textContent = "Moderator access is required.";
         return;
       }
@@ -452,13 +530,218 @@
         card.appendChild(hide);
         target.appendChild(card);
       });
+      if (role === "admin") target.appendChild(badgeAdminForm());
     } catch (error) {
       showError(target, error);
     }
   }
 
+  function renderBadges(badges, limit) {
+    var wrap = el("span", "forum-badges");
+    var list = Array.isArray(badges) ? badges : [];
+    var shown = limit > 0 ? list.slice(0, limit) : list;
+    shown.forEach(function (badge) {
+      var pill = el("span", "forum-badge");
+      var rawColor = badge.colour || badge.color;
+      var color = typeof rawColor === "string" && /^#[0-9a-fA-F]{3,8}$/.test(rawColor) ? rawColor : "#93c5fd";
+      if (color.length === 7) {
+        var red = parseInt(color.slice(1, 3), 16);
+        var green = parseInt(color.slice(3, 5), 16);
+        var blue = parseInt(color.slice(5, 7), 16);
+        if ((red * 299 + green * 587 + blue * 114) / 1000 < 90) color = "#93c5fd";
+      }
+      var label = badge.name || badge.slug || "Badge";
+      var tip = badge.description || label;
+      pill.style.color = color;
+      pill.title = tip;
+      pill.setAttribute("aria-label", label + (badge.description ? ". " + badge.description : ""));
+      if (window.WhisterIcons) pill.appendChild(window.WhisterIcons.icon(badge.icon || "chat"));
+      pill.appendChild(document.createTextNode(label));
+      wrap.appendChild(pill);
+    });
+    if (limit > 0 && list.length > limit) {
+      var extra = list.slice(limit);
+      var more = el("span", "forum-badge", "+" + extra.length);
+      more.title = extra.map(function (badge) { return badge.name || badge.slug || "Badge"; }).join(", ");
+      more.setAttribute("aria-label", extra.length + " more badges: " + more.title);
+      wrap.appendChild(more);
+    }
+    return wrap;
+  }
+
+  function badgeAdminForm() {
+    var form = el("form", "forum-form");
+    form.appendChild(el("h2", "", "Manual badges"));
+    var userId = el("input");
+    userId.name = "user_id";
+    userId.placeholder = "User id";
+    userId.required = true;
+    var slug = el("input");
+    slug.name = "slug";
+    slug.placeholder = "Badge slug";
+    slug.required = true;
+    var reason = el("input");
+    reason.name = "reason";
+    reason.placeholder = "Reason";
+    reason.required = true;
+    var award = el("button", "forum-button primary", "Award badge");
+    award.type = "submit";
+    var remove = el("button", "forum-button", "Remove badge");
+    remove.type = "button";
+    var status = el("p", "forum-muted");
+    form.append(userId, slug, reason, award, remove, status);
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      api("/api/auth/admin/users/" + encodeURIComponent(userId.value) + "/badges", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug: slug.value, reason: reason.value })
+      }).then(function () { status.textContent = "Badge awarded."; })
+        .catch(function (error) { status.textContent = error.message || "Could not award that badge."; });
+    });
+    remove.addEventListener("click", function () {
+      api("/api/auth/admin/users/" + encodeURIComponent(userId.value) + "/badges/" + encodeURIComponent(slug.value), {
+        method: "DELETE"
+      }).then(function () { status.textContent = "Badge removed."; })
+        .catch(function (error) { status.textContent = error.message || "Could not remove that badge."; });
+    });
+    return form;
+  }
+
+  var FALLBACK_BADGES = [
+    { slug: "admin", name: "Admin", icon: "shield", colour: "#b42318", description: "Forum administrator." },
+    { slug: "moderator", name: "Moderator", icon: "gavel", colour: "#b54708", description: "Forum moderator." },
+    { slug: "new-member", name: "New member", icon: "spark", colour: "#175cd3", description: "Joined in the last 7 days." },
+    { slug: "first-post", name: "First post", icon: "pencil", colour: "#027a48", description: "Published a first forum post." },
+    { slug: "regular", name: "Regular", icon: "repeat", colour: "#026aa2", description: "Published 10 or more posts." },
+    { slug: "veteran", name: "Veteran", icon: "star", colour: "#6941c6", description: "Published 100 or more posts." },
+    { slug: "helpful", name: "Helpful", icon: "heart-handshake", colour: "#c11574", description: "Received 10 or more helpful reactions." },
+    { slug: "thread-starter", name: "Thread starter", icon: "flag", colour: "#344054", description: "Started a forum thread." },
+    { slug: "early-adopter", name: "Early adopter", icon: "rocket", colour: "#0e7090", description: "Joined before 1 February 2027." },
+    { slug: "whister-team", name: "Whister Team", icon: "badge-check", colour: "#101828", description: "Member of the Whister team." },
+    { slug: "beta-tester", name: "Beta tester", icon: "flask", colour: "#3538cd", description: "Helped test Whister beta builds." },
+    { slug: "contributor", name: "Contributor", icon: "users", colour: "#087443", description: "Made a lasting community contribution." },
+    { slug: "security-researcher", name: "Security researcher", icon: "lock", colour: "#912018", description: "Reported a security issue responsibly." },
+    { slug: "bug-hunter", name: "Bug hunter", icon: "bug", colour: "#93370d", description: "Filed a confirmed product bug." }
+  ];
+
+  async function loadBadgeExplainer() {
+    var target = document.getElementById("forum-badges");
+    if (!target) return;
+    var badges = FALLBACK_BADGES;
+    try {
+      var payload = await api("/api/badges");
+      var live = listOf(payload, "badges");
+      if (live.length) badges = live;
+    } catch (error) {}
+    target.replaceChildren();
+    badges.forEach(function (badge) {
+      var card = el("article", "forum-card");
+      card.appendChild(renderBadges([badge], 0));
+      card.appendChild(el("p", "forum-muted", badge.description || ""));
+      target.appendChild(card);
+    });
+  }
+
+  function forumReturnUrl() {
+    var requested = new URLSearchParams(location.search).get("return");
+    if (requested) {
+      try {
+        var parsed = new URL(requested, location.origin);
+        if (parsed.origin === location.origin) return parsed.href;
+      } catch (error) {}
+    }
+    return new URL("community.html", location.href).href;
+  }
+
+  async function loadLogin() {
+    var status = document.getElementById("forum-login-status");
+    var link = document.getElementById("forum-login-link");
+    var form = document.getElementById("forum-name-form");
+    if (!status || !link) return;
+    if (config.preview) {
+      link.hidden = true;
+      status.textContent = "Preview hosts use the preview sign-in box.";
+    } else {
+      link.href = API + "/api/auth/login?return_to=" + encodeURIComponent(forumReturnUrl());
+    }
+    try {
+      var me = await api("/api/auth/me");
+      var user = me.user || me;
+      currentUser = user;
+      if (needsForumName(user)) {
+        status.textContent = "Choose your forum name to finish signing in.";
+        form.hidden = false;
+        if (user.display_name) form.display_name.value = user.display_name;
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          api("/api/auth/me/profile", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ display_name: form.display_name.value })
+          }).then(function (payload) {
+            markForumNamed((payload && payload.user) || user);
+            location.href = forumReturnUrl();
+          }).catch(function (error) { status.textContent = error.message || "Could not save that name."; });
+        });
+        return;
+      }
+      location.href = forumReturnUrl();
+    } catch (error) {
+      if (config.preview && error.kind !== "network") {
+        status.textContent = "Preview hosts use the preview sign-in box.";
+      } else {
+        status.textContent = error.kind === "network"
+          ? "Forum is launching soon."
+          : "Sign in to continue.";
+      }
+    }
+  }
+
+  async function loadForumAccount() {
+    var host = document.getElementById("forum-account");
+    if (!host) return;
+    try {
+      var me = await api("/api/auth/me");
+      var user = me.user || me;
+      currentUser = user;
+      if (needsForumName(user) && !/\/forum-login(?:\.html)?$/.test(location.pathname)) {
+        location.href = SIGN_IN + "?return=" + encodeURIComponent(location.href);
+        return;
+      }
+      host.hidden = false;
+      host.replaceChildren();
+      var avatar = el("span", "forum-avatar", (user.display_name || user.handle || "?").slice(0, 1).toUpperCase());
+      var name = el("span", "", user.display_name || user.handle || "Member");
+      var out = el("a", "", "Sign out");
+      if (config.preview) {
+        out.href = "#";
+        out.addEventListener("click", function (event) {
+          event.preventDefault();
+          rememberPreviewToken("");
+          location.reload();
+        });
+      } else {
+        out.href = API + "/cdn-cgi/access/logout";
+      }
+      host.append(avatar, name, renderBadges(user.badges || me.badges || [], 3), out);
+    } catch (error) {
+      host.replaceChildren();
+      if (config.preview) {
+        host.hidden = true;
+        return;
+      }
+      var signIn = el("a", "forum-button", "Sign in");
+      signIn.href = SIGN_IN + "?return=" + encodeURIComponent(location.href);
+      host.appendChild(signIn);
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     mountPreviewSignIn();
+    loadForumAccount();
+    loadLogin();
+    loadBadgeExplainer();
     loadHub();
     loadThread();
     loadNew();
