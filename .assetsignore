@@ -41,6 +41,7 @@ docs
 docs/**
 README.md
 **/README.md
+AGENTS.md
 *.psd
 *.gn
 **/__pycache__
