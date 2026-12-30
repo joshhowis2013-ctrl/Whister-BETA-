@@ -335,7 +335,7 @@
     initReveal();
     loadRelease(initDownload);
     initBangs();
-    initTyping();
+    if (!document.body.classList.contains('home')) { initTyping(); }
     initCompare();
     initStats();
     initThanksPage();

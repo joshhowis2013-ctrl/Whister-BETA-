@@ -19,11 +19,11 @@
     <link rel="preload" href="fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="whister.css?v=3">
-    <link rel="stylesheet" href="home.css?v=4">
+    <link rel="stylesheet" href="home.css?v=6">
     <link rel="stylesheet" href="discussions.css">
     <link rel="stylesheet" href="ie.css?v=3">
     <script src="release-links.js"></script>
-    <script src="whister.js?v=2"></script>
+    <script src="whister.js?v=3"></script>
 </head>
 <body class="home">
     <a class="home-skip" href="#main">Skip to content</a>
@@ -100,28 +100,58 @@
             </div>
             <iframe name="download-bridge" title="Download helper" style="display:none;width:0;height:0;border:0;"></iframe>
         </section>
-        <aside class="browser-status-notice" role="note" aria-labelledby="beta-release-title">
-            <div class="browser-status-copy">
-                <span class="browser-status-label"><span class="browser-status-dot" aria-hidden="true"></span>Version update</span>
-                <h2 id="beta-release-title">Beta 4 is here</h2>
-                <p>Beta 4 is the current Windows release. uBlock Origin stays included. If you installed uBlock Origin Lite separately, remove that extra copy before you install this version.</p>
+        <section class="home-status" id="status" aria-labelledby="home-status-title">
+            <div class="home-status-head">
+                <span class="pill-badge">Browser status</span>
+                <h2 id="home-status-title">Beta 4 for Windows</h2>
+                <p>The current download, plus the notices worth reading before you install.</p>
             </div>
-            <a class="browser-status-link" href="blog/beta-4-release.html">Read the release update <span aria-hidden="true">&rarr;</span></a>
-        </aside>
-        <aside class="browser-status-notice security-high-notice" role="note" aria-labelledby="installer-update-title">
-            <div class="browser-status-copy">
-                <span class="browser-status-label"><span class="browser-status-dot" aria-hidden="true"></span>Security notice · HIGH</span>
-                <h2 id="installer-update-title">A smoother, safer Whister setup is on the way</h2>
-                <p>The next setup improves download and extraction progress, verifies signed release metadata, and reports installation activity more clearly.</p>
-            </div>
-            <a class="browser-status-link" href="security.html">Security log <span aria-hidden="true">&rarr;</span></a>
-        </aside>
-        <details class="browser-status-more">
-            <summary>More updates</summary>
-            <p>Whister Blocker is retired. uBlock Origin remains the built-in content blocker. <a href="blog/ublock-origin.html">Read the blocker notes</a>.</p>
-            <p>Beta 4 is still pre-release software while final production validation continues. <a href="blog/beta-4-release.html">Release notes</a>.</p>
-            <p>Merry Christmas from Whister. <a href="blog/merry-christmas-2026.html">Read the holiday message</a>.</p>
-        </details>
+            <aside class="browser-status-notice" role="note" aria-labelledby="beta-release-title">
+                <div class="browser-status-copy">
+                    <span class="browser-status-label"><span class="browser-status-dot" aria-hidden="true"></span>Version update</span>
+                    <h2 id="beta-release-title">Beta 4 is here</h2>
+                    <p>Beta 4 is the current Windows release. uBlock Origin stays included. If you installed uBlock Origin Lite separately, remove that extra copy before you install this version.</p>
+                </div>
+                <a class="browser-status-link" href="blog/beta-4-release.html">Read the release update <span aria-hidden="true">&rarr;</span></a>
+            </aside>
+            <aside class="browser-status-notice security-high-notice" role="note" aria-labelledby="installer-update-title">
+                <div class="browser-status-copy">
+                    <span class="browser-status-label"><span class="browser-status-dot" aria-hidden="true"></span>Security notice · HIGH</span>
+                    <h2 id="installer-update-title">A smoother, safer Whister setup is on the way</h2>
+                    <p>The next setup improves download and extraction progress, verifies signed release metadata, and reports installation activity more clearly.</p>
+                </div>
+                <a class="browser-status-link" href="security.html">Security log <span aria-hidden="true">&rarr;</span></a>
+            </aside>
+            <dl class="home-status-facts">
+                <div><dt>Version</dt><dd data-status="version">Beta 4.0</dd></div>
+                <div><dt>Chromium build</dt><dd data-status="chromium">160.0.8171.2</dd></div>
+                <div><dt>Released</dt><dd data-status="published">22 December 2026</dd></div>
+                <div><dt>Download size</dt><dd data-status="size">251 MB</dd></div>
+                <div><dt>Windows</dt><dd data-status="windows">Windows 10 and 11</dd></div>
+                <div><dt>macOS</dt><dd data-status="macos">Coming soon</dd></div>
+                <div><dt>Protection</dt><dd>uBlock Origin built in</dd></div>
+            </dl>
+            <ul class="home-status-notes">
+                <li>Tabs can adapt to how many you have open, instead of holding empty space.</li>
+                <li>The top bar has Device, Always show tabs, and Adaptive modes.</li>
+                <li>Settings can preview the selected top-bar and tab layout before you apply it.</li>
+                <li>The updater checks the release manifest signature, and the Windows installer signer is checked before launch.</li>
+                <li><a href="blog/beta-4-release.html">Beta 4 release notes</a> · <a data-status-link="release" href="https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/tag/4.0">GitHub release</a></li>
+            </ul>
+            <details class="home-status-sha">
+                <summary>Installer checksum</summary>
+                <div class="home-status-sha-row">
+                    <code data-status="sha256">df59c7a62f38ea2fc433b98b12f45113e3c0aab731df32b2f0685c4680a3d2cb</code>
+                    <button type="button" id="home-copy-sha">Copy</button>
+                </div>
+            </details>
+            <details class="browser-status-more">
+                <summary>More updates</summary>
+                <p>Whister Blocker is retired. uBlock Origin remains the built-in content blocker. <a href="blog/ublock-origin.html">Read the blocker notes</a>.</p>
+                <p>Beta 4 is still pre-release software while final production validation continues. <a href="blog/beta-4-release.html">Release notes</a>.</p>
+                <p>Merry Christmas from Whister. <a href="blog/merry-christmas-2026.html">Read the holiday message</a>.</p>
+            </details>
+        </section>
         <!-- PLATFORMS -->
         <section class="section-container reveal-hidden" id="all-platforms">
             <div class="section-header">
@@ -225,15 +255,49 @@
                 <p>A greeting, the time, and your search, with a few choices to make the page yours.</p>
             </div>
             </div>
-            <div class="nt-mock" aria-hidden="true">
-                <div class="nt-bar"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="nt-tab">New tab</span></div>
-                <div class="nt-body">
-                    <h3 class="nt-greeting">Good evening</h3>
-                    <div class="nt-time">7:18 PM</div>
-                    <div class="nt-search">Search the web <b>Your engine</b></div>
-                    <div class="nt-weather"><strong>W</strong><span>Choose a background<br>Set your accent</span></div>
-                </div>
+            <figure class="home-shot">
+                <img src="images/home/new-tab.webp" width="1280" height="800" alt="Whister new tab page with a greeting, clock, search engine choice, and bookmarks heading" loading="lazy" decoding="async">
+                <figcaption>Captured from the Whister new tab page files. Weather shows as unavailable in this capture because the page was opened outside the browser.</figcaption>
+            </figure>
             </div>
+        </section>
+
+        <!-- PICTURES -->
+        <section class="section-container reveal-hidden" id="pictures">
+            <div class="section-header">
+                <span class="pill-badge">Pictures</span>
+                <h2>Setup, settings, and the new tab</h2>
+                <p>These are real Whister screens. The setup shots are a preview of the upcoming setup. That setup was merged after Beta 4 and is not in the released installer.</p>
+            </div>
+            <div class="home-gallery">
+                <figure>
+                    <img src="images/home/setup-v5-1-welcome.webp" width="1280" height="800" alt="Upcoming Whister setup welcome screen" loading="lazy" decoding="async">
+                    <figcaption>Preview of the upcoming setup: welcome</figcaption>
+                </figure>
+                <figure>
+                    <img src="images/home/setup-v5-3-search.webp" width="1280" height="800" alt="Upcoming Whister setup screen for choosing Google, Bing, DuckDuckGo, or Brave" loading="lazy" decoding="async">
+                    <figcaption>Preview of the upcoming setup: search</figcaption>
+                </figure>
+                <figure>
+                    <img src="images/home/setup-v5-5-filters.webp" width="1280" height="800" alt="Upcoming Whister setup screen for updating filter lists" loading="lazy" decoding="async">
+                    <figcaption>Preview of the upcoming setup: filters</figcaption>
+                </figure>
+                <figure>
+                    <img src="images/home/setup-v5-6-bangs.webp" width="1280" height="800" alt="Upcoming Whister setup bangs screen" loading="lazy" decoding="async">
+                    <figcaption>Preview of the upcoming setup: bangs</figcaption>
+                </figure>
+                <figure>
+                    <img src="images/home/setup-v5-7-features.webp" width="1280" height="800" alt="Upcoming Whister setup screen listing built-in blocking, the new tab, and no usage reports" loading="lazy" decoding="async">
+                    <figcaption>Preview of the upcoming setup: features</figcaption>
+                </figure>
+                <figure>
+                    <img src="images/home/setup-v6-import.webp" width="1280" height="800" alt="Upcoming Whister setup screen for bringing bookmarks from Chrome, Firefox, and Edge" loading="lazy" decoding="async">
+                    <figcaption>Preview of the upcoming setup: import</figcaption>
+                </figure>
+                <figure>
+                    <img src="images/home/settings-appearance.webp" width="1280" height="800" alt="Whister settings appearance page with theme, bookmarks bar, and text size controls" loading="lazy" decoding="async">
+                    <figcaption>Captured from the Whister settings page files: Appearance</figcaption>
+                </figure>
             </div>
         </section>
 
@@ -374,7 +438,7 @@
     color: var(--text-muted);
 }</style>
          <section class="section-container">
-        <div class="testimonial-card">
+        <div class="testimonial-card home-quote">
             <p class="testimonial-text">"My friend Showed me this the other day. Its A good browser. And ublock Origin in Chromium These days. WOW!"</p>
             <div class="testimonial-user">
                 <div class="user-avatar">USR</div>
@@ -562,5 +626,6 @@
         fetch('https://assets.mailerlite.com/jsonp/2662758/forms/199683029547878222/takel');
     </script>
 <script src="site-nav.js"></script>
+<script src="home.js?v=2"></script>
 </body>
 </html>
