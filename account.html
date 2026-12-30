@@ -3,9 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="Whister Security Account">
     <title>Whister Security Account</title>
     <link rel="icon" href="whister-logo.png">
     <link rel="stylesheet" href="security.css">
+    <meta property="og:title" content="Whister Security Account">
+    <meta property="og:description" content="Whister Security Account">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://whisterbeta.whisterbrowser.com/account">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Whister Security Account">
 </head>
 <body>
 <div class="security-shell">
@@ -130,7 +137,7 @@
                             <article class="metric-card"><span class="metric-label">GitHub</span><strong id="contribution-github">0</strong><span class="metric-foot">PRs, issues, commits</span></article>
                         </div>
                         <p class="contribution-empty" id="contribution-empty" hidden>No contributions to show yet.</p>
-                        <p class="contribution-empty" id="contribution-signin" hidden>Sign in through Cloudflare Access to see your reports, comments, and incident updates. <a href="security-signin.html">Sign in</a>.</p>
+                        <p class="contribution-empty" id="contribution-signin" hidden>Sign in through Cloudflare Access to see your reports, comments, and incident updates. <a href="security-login.html">Sign in</a>.</p>
                         <ol class="activity-list" id="contribution-list"></ol>
                         <form id="github-username-form" class="profile-form contribution-github-form">
                             <p class="eyebrow">GitHub activity</p>
@@ -159,8 +166,11 @@ function showAccountError(message) {
 
 async function readApiResponse(response, fallback) {
     const contentType = response.headers.get("content-type") || "";
+    if (response.status === 401 || (response.redirected && /login|cdn-cgi\/access/.test(response.url))) {
+        throw new Error("Sign in through Cloudflare Access to continue.");
+    }
     if (!contentType.includes("application/json")) {
-        throw new Error(fallback);
+        throw new Error("The security service returned an unexpected response.");
     }
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || fallback);
@@ -305,8 +315,10 @@ if (initialButton && initialSection !== "profile") initialButton.click();
     } catch (error) {
         document.getElementById("account-username").textContent = "Authentication required";
         showAccountError(error instanceof TypeError
-            ? "The security service could not be reached. Sign in through Cloudflare Access and try again."
-            : error.message);
+            ? "Network error. The security service could not be reached. Retry the page."
+            : error.name === "AbortError"
+                ? "The security service timed out. Retry the page."
+                : error.message);
         loadContributions(null);
     }
 })();
@@ -443,7 +455,7 @@ async function loadGithubActivity(username) {
 async function readContributionResponse(path) {
     const response = await fetch(`${API}${path}?limit=50`, { credentials: "include" });
     const contentType = response.headers.get("content-type") || "";
-    if (response.status === 401) {
+    if (response.status === 401 || (response.redirected && /login|cdn-cgi\/access/.test(response.url))) {
         const error = new Error("Sign in required");
         error.status = 401;
         throw error;

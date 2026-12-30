@@ -3,10 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="Whister Security Incident">
     <title>Whister Security Incident</title>
     <link rel="icon" href="whister-logo.png">
     <link rel="alternate" type="application/rss+xml" title="Whister Security incidents" href="security-feed.xml">
     <link rel="stylesheet" href="security.css">
+    <meta property="og:title" content="Whister Security Incident">
+    <meta property="og:description" content="Whister Security Incident">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://whisterbeta.whisterbrowser.com/security-incident">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Whister Security Incident">
 </head>
 <body>
 <div class="security-shell" id="security-dashboard">
@@ -219,11 +226,14 @@ async function loadIncident() {
             signal: controller.signal
         });
         const contentType = response.headers.get("content-type") || "";
-        if (!contentType.includes("application/json")) {
+        if (response.status === 401 || (response.redirected && /login|cdn-cgi\/access/.test(response.url))) {
             const auth = document.getElementById("incident-auth");
             auth.hidden = false;
-            auth.innerHTML = 'Your session has expired. <a href="security-signin.html">Sign in again</a>.';
+            auth.innerHTML = 'Your session has expired. <a href="security-login.html">Sign in again</a>.';
             throw new Error("Authentication required.");
+        }
+        if (!contentType.includes("application/json")) {
+            throw new Error("The security service returned an unexpected response.");
         }
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Unable to load this incident.");
@@ -261,8 +271,10 @@ async function loadIncident() {
         await finishBlockLoading();
         document.getElementById("incident-title").textContent = "Incident unavailable";
         document.getElementById("incident-summary").textContent = error.name === "AbortError"
-            ? "The security API took too long to respond. Sign in again and retry."
-            : error.message;
+            ? "The security API timed out. Retry the page."
+            : error instanceof TypeError
+                ? "Network error. The security API could not be reached. Retry the page."
+                : error.message;
         return null;
     } finally {
         clearTimeout(timeout);
@@ -301,7 +313,8 @@ document.getElementById("comment-form").addEventListener("submit", async (event)
             body: JSON.stringify({body: commentBody})
         });
         const contentType = response.headers.get("content-type") || "";
-        if (!contentType.includes("application/json")) throw new Error("Your session has expired. Sign in again.");
+        if (response.status === 401) throw new Error("Your session has expired. Sign in again.");
+        if (!contentType.includes("application/json")) throw new Error("The security service returned an unexpected response.");
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Could not post update.");
         event.currentTarget.reset();

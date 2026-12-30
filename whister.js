@@ -80,6 +80,27 @@
   /* ---------- OS detection and download ---------- */
   var DOWNLOAD_EXE = 'https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/download/4.0/WhisterAnimatedSetup-160.0.8171.2.exe';
 
+  function allowedInstaller(url) {
+    return typeof url === 'string' && (
+      url.indexOf('https://github.com/joshhowis2013-ctrl/Whister-Browser-Patches-/releases/download/') === 0 ||
+      url.indexOf('https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/download/') === 0 ||
+      url.indexOf('https://beta-updates.whisterbrowser.com/') === 0
+    );
+  }
+
+  function loadRelease(done) {
+    fetch('/releases/latest.json', { cache: 'no-store' })
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (data) {
+        var release = data && (data.beta || data.stable);
+        if (release && allowedInstaller(release.windows_installer_url)) {
+          DOWNLOAD_EXE = release.windows_installer_url;
+        }
+      })
+      .catch(function () {})
+      .then(done);
+  }
+
   function showThanks() {
     var panel = document.getElementById('hero-content-panel');
     if (!panel) { return; }
@@ -152,13 +173,13 @@
       }
       mainBtn.addEventListener('click', function (e) {
         e.preventDefault();
-        startDownload(DOWNLOAD_EXE);
+        startDownload(window.WHISTER_WINDOWS_INSTALLER || DOWNLOAD_EXE);
       });
     }
     document.querySelectorAll('[data-download]').forEach(function (btn) {
       btn.addEventListener('click', function (e) {
         e.preventDefault();
-        startDownload(btn.getAttribute('data-download'));
+        startDownload(btn.getAttribute('data-download') || DOWNLOAD_EXE);
         var hero = document.getElementById('hero-content-panel');
         if (hero) { hero.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
       });
@@ -302,9 +323,9 @@
     if (btn && frame) {
       btn.addEventListener('click', function (e) {
         e.preventDefault();
-        frame.src = btn.href;
+        frame.src = window.WHISTER_WINDOWS_INSTALLER || btn.href;
       });
-      if (document.body.hasAttribute('data-autodownload')) { frame.src = btn.href; }
+      if (document.body.hasAttribute('data-autodownload')) { frame.src = window.WHISTER_WINDOWS_INSTALLER || btn.href; }
     }
   }
 
@@ -312,7 +333,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     initIntro();
     initReveal();
-    initDownload();
+    loadRelease(initDownload);
     initBangs();
     initTyping();
     initCompare();

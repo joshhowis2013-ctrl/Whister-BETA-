@@ -194,6 +194,9 @@ code { padding: 2px 7px; border-radius: 6px; background: var(--surface-2); color
 .browser-status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); animation: pulse 1.8s ease-in-out infinite; }
 .browser-status-notice h2 { margin: 8px 0 6px; font-size: 20px; }
 .browser-status-notice p { margin: 0; color: var(--muted); font-size: 14px; }
+.browser-status-more { max-width: 1120px; width: calc(100% - 48px); margin: 12px auto 0; padding: 12px 16px; border: 1px solid rgba(148,163,184,.2); border-radius: 14px; color: var(--muted); }
+.browser-status-more summary { cursor: pointer; color: var(--text); font-weight: 600; }
+.browser-status-more p { margin: 10px 0 0; }
 .security-high-notice {
     border-color: rgba(251, 146, 60, .72);
     background: linear-gradient(135deg, rgba(124, 45, 18, .42), rgba(30, 20, 18, .72));

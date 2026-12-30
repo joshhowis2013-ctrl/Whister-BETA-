@@ -6,24 +6,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Whister is a private, Chromium-based browser with its own new tab, settings and setup. Choose your search engine, keep your data yours.">
     <meta name="theme-color" content="#071426">
-    <title>Download Whister </title>
+    <meta property="og:title" content="Download Whister">
+    <meta property="og:description" content="A private, Chromium-based browser with its own new tab, settings, and search.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://whisterbeta.whisterbrowser.com/">
+    <meta property="og:image" content="https://whisterbeta.whisterbrowser.com/whister-logo.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Download Whister">
+    <meta name="twitter:description" content="A private, Chromium-based browser with its own new tab, settings, and search.">
+    <title>Download Whister</title>
     <link rel="icon" type="image/png" href="whister-logo.png">
     <link rel="stylesheet" href="whister.css?v=3">
     <link rel="stylesheet" href="discussions.css">
     <link rel="stylesheet" href="ie.css?v=3">
+    <script src="release-links.js"></script>
     <script src="whister.js?v=2"></script>
 </head>
 <body>
 
     <div class="ie-browser-alert" role="alert">
         Internet Explorer is no longer supported, so this page is shown in a simplified form. For the full experience, open it in a modern browser such as Microsoft Edge.
-        <a href="https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/download/4.0/WhisterAnimatedSetup-160.0.8171.2.exe">Download Whister directly</a>
+        <a href="https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/download/4.0/WhisterAnimatedSetup-160.0.8171.2.exe" data-release-windows>Download Whister directly</a>
     </div>
 
     <!-- Intro splash: once per tab session. Click or press a key to skip. -->
     <div id="intro" aria-hidden="true">
         <div class="intro-logo"><img src="whister-logo.png" alt=""></div>
-        <div class="intro-title" id="intro-title">Whister Mac os build Coming</div>
+        <div class="intro-title" id="intro-title">Whister for macOS is coming</div>
         <div class="intro-sub">15 &middot; 12 &middot; 26</div>
         <div class="intro-bar"></div>
         <div class="intro-skip">Click anywhere to skip</div>
@@ -61,21 +70,13 @@
     </header>
 
     <main>
-        <aside class="browser-status-notice" role="note" aria-labelledby="browser-status-title">
-            <div class="browser-status-copy">
-                <span class="browser-status-label"><span class="browser-status-dot" aria-hidden="true"></span>IMPORTANT UPDATE FOR WHISTER USERS</span>
-                <h2 id="browser-status-title">EFFECTIVE IMMEDIATELY: Whister Blocker is being retired</h2>
-                <p> UBLOCK ORIGIN IS COMING TO WHISTER ALL WHISTER USERS PLEASE UNINSTALL UBLOCK LITE BEOFRE INSTALLING THE NEW VERSION </p>
-            </div>
-            <a class="browser-status-link" href="blog/beta-3-update.html">Read update <span aria-hidden="true">&rarr;</span></a>
-        </aside>
-        <aside class="browser-status-notice" role="note" aria-labelledby="browser-status-title">
+        <aside class="browser-status-notice" role="note" aria-labelledby="beta-release-title">
             <div class="browser-status-copy">
                 <span class="browser-status-label"><span class="browser-status-dot" aria-hidden="true"></span>Version update</span>
-                <h2 id="browser-status-title">Beta 4 is here!</h2>
-                <p>Beta 4 is the current Windows release. Follow the blog for release notes and the macOS build.</p>
+                <h2 id="beta-release-title">Beta 4 is here</h2>
+                <p>Beta 4 is the current Windows release. uBlock Origin stays included. If you installed uBlock Origin Lite separately, remove that extra copy before you install this version.</p>
             </div>
-            <a class="browser-status-link" href="blog/beta-4-release.html">Read update <span aria-hidden="true">&rarr;</span></a>
+            <a class="browser-status-link" href="blog/beta-4-release.html">Read the release update <span aria-hidden="true">&rarr;</span></a>
         </aside>
         <aside class="browser-status-notice security-high-notice" role="note" aria-labelledby="installer-update-title">
             <div class="browser-status-copy">
@@ -85,22 +86,12 @@
             </div>
             <a class="browser-status-link" href="security.html">Security log <span aria-hidden="true">&rarr;</span></a>
         </aside>
-        <aside class="browser-status-notice" role="note" aria-labelledby="release-status-title">
-            <div class="browser-status-copy">
-                <span class="browser-status-label"><span class="browser-status-dot" aria-hidden="true"></span>Version update</span>
-                <h2 id="release-status-title">Beta 4 is ready for validation</h2>
-                <p>Beta 4 includes adaptive browser controls and release-integrity hardening. It remains pre-release software while final production validation continues.</p>
-            </div>
-            <a class="browser-status-link" href="blog/beta-4-release.html">Read the release update <span aria-hidden="true">&rarr;</span></a>
-        </aside>
-        <aside class="browser-status-notice" role="note" aria-labelledby="holiday-title">
-            <div class="browser-status-copy">
-                <span class="browser-status-label"><span class="browser-status-dot" aria-hidden="true"></span>Holiday message</span>
-                <h2 id="holiday-title">Merry Christmas from Whister</h2>
-                <p>Thank you to everyone who tested, reported issues, and helped shape Whister throughout 2026.</p>
-            </div>
-            <a class="browser-status-link" href="blog/merry-christmas-2026.html">Read our message <span aria-hidden="true">&rarr;</span></a>
-        </aside>
+        <details class="browser-status-more">
+            <summary>More updates</summary>
+            <p>Whister Blocker is retired. uBlock Origin remains the built-in content blocker. <a href="blog/ublock-origin.html">Read the blocker notes</a>.</p>
+            <p>Beta 4 is still pre-release software while final production validation continues. <a href="blog/beta-4-release.html">Release notes</a>.</p>
+            <p>Merry Christmas from Whister. <a href="blog/merry-christmas-2026.html">Read the holiday message</a>.</p>
+        </details>
 
         <!-- HERO -->
         <section class="download-container">
@@ -109,7 +100,7 @@
                 <h1>A browser that feels <em>like yours.</em></h1>
                 <p>Whister is a privacy-focused browser with its own new tab, its own settings and a search engine you choose. No sign-in, no fuss.</p>
                 <div class="actions">
-                    <a href="https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/download/4.0/WhisterAnimatedSetup-160.0.8171.2.exe" id="main-download-btn" class="btn-download">Download Whister Beta 4</a>
+                    <a href="https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/download/4.0/WhisterAnimatedSetup-160.0.8171.2.exe" id="main-download-btn" class="btn-download" data-release-windows data-release-label>Download Whister Beta 4</a>
                     <span class="os-detect" id="os-text">Detecting your operating system...</span>
                 </div>
             </div>
@@ -138,12 +129,12 @@
                 <div class="platform-card" id="card-windows">
                     <h3>Windows</h3>
                     <p>Windows 10 / 11 (64-bit)</p>
-                    <a href="https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/download/4.0/WhisterAnimatedSetup-160.0.8171.2.exe" class="btn-secondary" data-download="https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/download/4.0/WhisterAnimatedSetup-160.0.8171.2.exe">Download Beta 4</a>
+                    <a href="https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/download/4.0/WhisterAnimatedSetup-160.0.8171.2.exe" class="btn-secondary" data-release-windows data-release-label data-download="https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/download/4.0/WhisterAnimatedSetup-160.0.8171.2.exe">Download Beta 4</a>
                 </div>
                 <div class="platform-card" id="card-macos">
                     <h3>macOS</h3>
                     <p>Apple Silicon / Intel</p>
-                    <a href="https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases" class="btn-secondary">macOS build coming soon</a>
+                    <a href="https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases" class="btn-secondary" data-release-macos>macOS build coming soon</a>
                 </div>
                 <div class="platform-card is-deactivated" id="card-linux">
                     <h3>Linux</h3>
@@ -459,7 +450,7 @@
             </div>
         </section>
         
-        <section class="section-container reveal-hidden" id="download-cta">
+        <section class="section-container reveal-hidden" id="discord-cta">
             <div class="cta-panel">
                 <h2>Join our Discord Server!</h2>
                 <p>Join And discuss about anything! About whister and a decicated channel to talk about anything i guess</p>

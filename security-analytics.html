@@ -4,9 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#080b12">
+        <meta name="description" content="Analytics · Whister Security">
     <title>Analytics · Whister Security</title>
     <link rel="icon" href="whister-logo.png">
     <link rel="stylesheet" href="security.css">
+    <meta property="og:title" content="Analytics · Whister Security">
+    <meta property="og:description" content="Analytics · Whister Security">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://whisterbeta.whisterbrowser.com/security-analytics">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Analytics · Whister Security">
 </head>
 <body>
 <div class="security-shell">
@@ -75,8 +82,11 @@ async function loadAnalytics() {
     try {
         const response = await fetch(`${API}/public/incidents`, {credentials: "include", signal: controller.signal});
         const contentType = response.headers.get("content-type") || "";
-        if (!contentType.includes("application/json")) {
+        if (response.status === 401 || (response.redirected && /login|cdn-cgi\/access/.test(response.url))) {
             throw new Error("Sign in through the Whister Security sign-in page to view analytics.");
+        }
+        if (!contentType.includes("application/json")) {
+            throw new Error("The security service returned an unexpected response.");
         }
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Unable to load analytics.");
@@ -121,12 +131,21 @@ async function loadAnalytics() {
     } catch (error) {
         status.replaceChildren();
         const message = document.createElement("span");
-        message.textContent = error.name === "AbortError"
-            ? "The security API took too long to respond. "
-            : `${error.message} `;
+        const timedOut = error.name === "AbortError";
+        const needsSignIn = /sign in/i.test(error.message || "");
+        message.textContent = timedOut
+            ? "The security API timed out. "
+            : error instanceof TypeError
+                ? "Network error. The security API could not be reached. "
+                : `${error.message} `;
         const link = document.createElement("a");
-        link.href = "security-signin.html";
-        link.textContent = error.name === "AbortError" ? "Sign in and retry." : "Sign in.";
+        if (needsSignIn) {
+            link.href = "security-login.html";
+            link.textContent = "Sign in.";
+        } else {
+            link.href = "security-analytics.html";
+            link.textContent = "Retry.";
+        }
         status.append(message, link);
     } finally {
         clearTimeout(timeout);

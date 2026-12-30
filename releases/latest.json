@@ -1,0 +1,16 @@
+{
+  "beta": {
+    "version": "4.0",
+    "tag": "4.0",
+    "name": "Whister browser 2.0 beta 4",
+    "channel": "beta",
+    "prerelease": false,
+    "windows_installer_url": "https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/download/4.0/WhisterAnimatedSetup-160.0.8171.2.exe",
+    "windows_installer_sha256": "df59c7a62f38ea2fc433b98b12f45113e3c0aab731df32b2f0685c4680a3d2cb",
+    "windows_installer_size": 263000178,
+    "macos_installer_url": null,
+    "release_url": "https://github.com/joshhowis2013-ctrl/Whister-BETA-/releases/tag/4.0",
+    "published_at": "2026-12-22T13:23:50Z"
+  },
+  "stable": null
+}
