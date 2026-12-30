@@ -4,37 +4,51 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
-    <meta name="description" content="Sign in to the Whister community forum.">
+    <meta name="description" content="Sign in to the Whister community forum with your email.">
     <title>Sign in · Whister Community</title>
     <link rel="icon" href="whister-logo.png">
-    <link rel="stylesheet" href="whister.css?v=3">
-    <link rel="stylesheet" href="forum.css?v=3">
+    <link rel="stylesheet" href="forum-login.css">
+    <meta property="og:title" content="Sign in · Whister Community">
+    <meta property="og:description" content="Sign in to the Whister community forum with your email.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://whisterbeta.whisterbrowser.com/forum-login">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Sign in · Whister Community">
 </head>
-<body>
+<body class="forum-login-page">
     <main class="forum-login">
-        <a class="forum-login-brand" href="community.html">
-            <img src="whister-logo.png" width="36" height="36" alt="">
+        <a class="login-brand" href="community.html">
+            <span class="login-brand-mark"><img src="whister-logo.png" alt=""></span>
             <span><strong>WHISTER</strong><small>Community forum</small></span>
         </a>
-        <section class="forum-card forum-login-card">
-            <p class="forum-muted">Whister Community</p>
-            <h1>Sign in to the forum</h1>
-            <p>Use your email to post threads, reply, and keep your forum name.</p>
-            <div id="forum-preview-signin" hidden></div>
-            <a class="forum-button primary" id="forum-login-link" href="community.html">Continue with email</a>
-            <p class="forum-muted" id="forum-login-pin">We’ll send a secure one-time PIN. No password required.</p>
-            <div id="forum-login-status" class="forum-state">Checking your forum session…</div>
-            <form class="forum-form" id="forum-name-form" hidden>
-                <label>Choose your forum name
-                    <input name="display_name" required minlength="3" maxlength="32" autocomplete="nickname">
-                </label>
-                <button class="forum-button primary" type="submit">Save name</button>
-            </form>
+        <section class="login-card">
+            <div class="login-card-art" aria-hidden="true"><span>W</span><i></i><i></i><i></i></div>
+            <div class="login-card-content">
+                <p class="eyebrow">Whister Community</p>
+                <h1>Welcome back.</h1>
+                <p class="subtitle">Sign in with your email to post threads, reply, and keep your forum name.</p>
+                <div id="forum-preview-signin" hidden></div>
+                <a class="login-button" id="forum-login-link" href="community.html">Continue with email <span>→</span></a>
+                <p class="login-caption" id="forum-login-pin">We’ll send a secure one-time PIN. No password required.</p>
+                <p class="forum-login-note" id="forum-login-already">Already signed in? <a href="community.html">Open the forum</a>.</p>
+                <div class="forum-login-session" id="forum-login-session" hidden>
+                    <p class="forum-login-who"><span class="forum-login-avatar" id="forum-login-avatar" aria-hidden="true"></span><span>You’re signed in as <strong id="forum-login-name"></strong>.</span></p>
+                    <a class="login-button" id="forum-login-continue" href="community.html">Continue to the forum <span>→</span></a>
+                    <p class="forum-login-note"><a id="forum-login-signout" href="community.html">Sign out</a></p>
+                </div>
+                <p class="forum-login-status" id="forum-login-status">Checking your forum session…</p>
+                <form class="forum-name-form" id="forum-name-form" hidden>
+                    <label>Choose your forum name
+                        <input name="display_name" required minlength="3" maxlength="32" autocomplete="nickname">
+                    </label>
+                    <button class="login-button" type="submit">Save name <span>→</span></button>
+                </form>
+            </div>
         </section>
-        <p><a href="community.html">Back to the forum</a></p>
+        <p class="login-footer">Forum posts are public. Report security issues through the Whister security centre.</p>
     </main>
     <script src="community-icons.js"></script>
     <script src="forum-config.js"></script>
-    <script src="forum.js?v=2"></script>
+    <script src="forum.js?v=3"></script>
 </body>
 </html>

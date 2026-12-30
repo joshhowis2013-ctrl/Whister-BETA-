@@ -5,7 +5,8 @@
 
   function mountPreviewSignIn() {
     var host = document.getElementById("forum-preview-signin");
-    if (!host || !config.preview) return;
+    if (!host || !config.preview || host.dataset.ready === "1") return;
+    host.dataset.ready = "1";
     host.hidden = false;
     var form = document.createElement("form");
     form.className = "forum-form";
@@ -647,14 +648,68 @@
   }
 
   function forumReturnUrl() {
-    var requested = new URLSearchParams(location.search).get("return");
+    var params = new URLSearchParams(location.search);
+    var requested = params.get("return") || params.get("return_to");
     if (requested) {
       try {
         var parsed = new URL(requested, location.origin);
-        if (parsed.origin === location.origin) return parsed.href;
+        if (parsed.origin === location.origin && parsed.protocol === location.protocol) return parsed.href;
       } catch (error) {}
     }
     return new URL("community.html", location.href).href;
+  }
+
+  function productionAllowsReturn(url) {
+    try {
+      var parsed = new URL(url);
+      if (parsed.protocol !== "https:" || parsed.username || parsed.password) return false;
+      if (parsed.origin === "https://whisterbeta.whisterbrowser.com") return true;
+      return /^[a-z0-9-]+-whisterbeta\.joshhowis2013\.workers\.dev$/i.test(parsed.hostname);
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function productionReturnUrl() {
+    var target = forumReturnUrl();
+    if (productionAllowsReturn(target)) return target;
+    return "https://whisterbeta.whisterbrowser.com/community";
+  }
+
+  async function previewApiOnline() {
+    if (!config.preview) return false;
+    try {
+      var response = await fetch(API + "/api/categories", { credentials: "include" });
+      return response.ok;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function showSignedIn(user) {
+    var session = document.getElementById("forum-login-session");
+    var name = document.getElementById("forum-login-name");
+    var avatar = document.getElementById("forum-login-avatar");
+    var proceed = document.getElementById("forum-login-continue");
+    var signOut = document.getElementById("forum-login-signout");
+    var already = document.getElementById("forum-login-already");
+    if (!session || !name || !proceed || !signOut) return;
+    var label = user.display_name || user.handle || "Member";
+    name.textContent = label;
+    if (avatar) avatar.textContent = label.slice(0, 1).toUpperCase();
+    proceed.href = forumReturnUrl();
+    if (config.preview) {
+      signOut.href = "#";
+      signOut.addEventListener("click", function (event) {
+        event.preventDefault();
+        rememberPreviewToken("");
+        location.reload();
+      });
+    } else {
+      signOut.href = API + "/cdn-cgi/access/logout";
+    }
+    session.hidden = false;
+    if (already) already.hidden = true;
   }
 
   async function loadLogin() {
@@ -662,13 +717,20 @@
     var link = document.getElementById("forum-login-link");
     var form = document.getElementById("forum-name-form");
     if (!status || !link) return;
-    if (config.preview) {
-      link.hidden = true;
-      var pin = document.getElementById("forum-login-pin");
-      if (pin) pin.hidden = true;
-      status.textContent = "Preview hosts use the preview sign-in box.";
-    } else {
+    link.hidden = false;
+    var previewOnline = config.preview ? await previewApiOnline() : false;
+    if (config.preview && previewOnline) {
+      mountPreviewSignIn();
       link.href = API + "/api/auth/login?return_to=" + encodeURIComponent(forumReturnUrl());
+    } else {
+      link.href = "https://forum-api.whisterbrowser.com/api/auth/login?return_to=" + encodeURIComponent(productionReturnUrl());
+    }
+    var already = document.getElementById("forum-login-already");
+    var proceed = document.getElementById("forum-login-continue");
+    if (proceed) proceed.href = forumReturnUrl();
+    if (already) {
+      var openForum = already.querySelector("a");
+      if (openForum) openForum.href = forumReturnUrl();
     }
     try {
       var me = await api("/api/auth/me");
@@ -676,30 +738,29 @@
       currentUser = user;
       if (needsForumName(user)) {
         status.textContent = "Choose your forum name to finish signing in.";
-        form.hidden = false;
-        if (user.display_name) form.display_name.value = user.display_name;
-        form.addEventListener("submit", function (event) {
-          event.preventDefault();
-          api("/api/auth/me/profile", {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ display_name: form.display_name.value })
-          }).then(function (payload) {
-            markForumNamed((payload && payload.user) || user);
-            location.href = forumReturnUrl();
-          }).catch(function (error) { status.textContent = error.message || "Could not save that name."; });
-        });
+        if (form) {
+          form.hidden = false;
+          if (user.display_name) form.display_name.value = user.display_name;
+          form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            api("/api/auth/me/profile", {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ display_name: form.display_name.value })
+            }).then(function (payload) {
+              markForumNamed((payload && payload.user) || user);
+              location.href = forumReturnUrl();
+            }).catch(function (error) { status.textContent = error.message || "Could not save that name."; });
+          });
+        }
         return;
       }
-      location.href = forumReturnUrl();
+      showSignedIn(user);
+      status.textContent = "";
     } catch (error) {
-      if (config.preview && error.kind !== "network") {
-        status.textContent = "Preview hosts use the preview sign-in box.";
-      } else {
-        status.textContent = error.kind === "network"
-          ? "Forum is launching soon."
-          : "Sign in to continue.";
-      }
+      status.textContent = error.kind === "auth" || error.kind === "network"
+        ? "Sign in with your email to continue."
+        : (error.message || "Sign in with your email to continue.");
     }
   }
 
@@ -732,10 +793,7 @@
       host.append(avatar, name, renderBadges(user.badges || me.badges || [], 3), out);
     } catch (error) {
       host.replaceChildren();
-      if (config.preview) {
-        host.hidden = true;
-        return;
-      }
+      host.hidden = false;
       var signIn = el("a", "forum-button", "Sign in");
       signIn.href = SIGN_IN + "?return=" + encodeURIComponent(location.href);
       host.appendChild(signIn);
@@ -743,7 +801,11 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    mountPreviewSignIn();
+    if (config.preview && !document.getElementById("forum-login-link")) {
+      previewApiOnline().then(function (online) {
+        if (online) mountPreviewSignIn();
+      });
+    }
     loadForumAccount();
     loadLogin();
     loadBadgeExplainer();
