@@ -15,7 +15,9 @@ Local preview with `python3 -m http.server` serves the same files, but it does n
 
 ## Page groups
 
-**Public site.** `index.html`, blog posts under `blog/`, `privacy.html`, `newsletter.html`, `download-thanks.html`, `Thank-you.html`, `whister-macos/`, and `whister_friendly_privacy_companion (1).html`. Most of these use `whister.css` and `site-nav.js`. The newsletter page uses `style.css`. The privacy page uses inline CSS. The privacy companion page loads Tailwind and other libraries from CDNs.
+**Public site.** `index.html`, blog posts under `blog/`, `privacy.html`, `newsletter.html`, `download-thanks.html`, `Thank-you.html`, `whister-macos/`, and `whister_friendly_privacy_companion (1).html`. Most of these use `whister.css` and `site-nav.js`. The homepage also loads `home.css`, `home-classic.css`, and `home.js`, and self-hosts its fonts from `fonts/`. The newsletter page uses `style.css`. The privacy page uses inline CSS. The privacy companion page loads Tailwind and other libraries from CDNs.
+
+The homepage default is the revamped design. A footer switch can show the older homepage on the same `index.html`, remembered in `localStorage`. `home.js` fills the status facts from `releases/latest.json` and opens gallery pictures in a lightbox.
 
 **Community.** `community.html`, `forum-new.html`, `forum-thread.html`, `forum-user.html`, `forum-mod.html`, `forum-login.html`, `community-guidelines.html`, and `discussions.html`. Forum pages load `forum-config.js` and `forum.js`. Discussions load `discussions.js`, which queries the public GitHub GraphQL API for this repository.
 
@@ -25,7 +27,7 @@ Local preview with `python3 -m http.server` serves the same files, but it does n
 
 | Source | Where it is used |
 | --- | --- |
-| `releases/latest.json` | `release-links.js`, `whister.js`, `script.js` |
+| `releases/latest.json` | `release-links.js`, `whister.js`, `script.js`, and homepage status facts in `home.js` |
 | `https://security-api.whisterbrowser.com` | Security Center pages and the RSS generator |
 | `https://forum-api.whisterbrowser.com` or the preview forum API in `forum-config.js` | Forum pages |
 | `https://api.github.com` | Discussions list, account GitHub activity, security activity |

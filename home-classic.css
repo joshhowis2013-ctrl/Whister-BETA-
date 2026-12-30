@@ -1,0 +1,55 @@
+/* Classic homepage, shown only when the visitor chooses the old site. */
+
+.home-classic-only { display: none; }
+
+html.home-classic .home-new-only,
+html.home-classic .home-skip,
+html.home-classic .home-hero-logo,
+html.home-classic .features-visual,
+html.home-classic .home-bangs-visual,
+html.home-classic .home-shot,
+html.home-classic #pictures,
+html.home-classic .home-status-head,
+html.home-classic .home-status-facts,
+html.home-classic .home-status-notes,
+html.home-classic .home-status-sha,
+html.home-classic .home-design-new {
+  display: none !important;
+}
+
+html.home-classic .home-classic-only {
+  display: block;
+}
+
+html.home-classic main {
+  display: flex;
+  flex-direction: column;
+}
+
+html.home-classic .home-status { order: -1; }
+html.home-classic .download-container { order: 0; }
+
+html.home-classic .features-layout,
+html.home-classic .home-split {
+  display: block;
+}
+
+html.home-classic .home-design-switch {
+  margin: 10px 0 0;
+}
+
+html.home-classic .home-design-switch button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #94a3b8;
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+html.home-classic .home-design-switch button:hover,
+html.home-classic .home-design-switch button:focus-visible {
+  color: #fff;
+}
