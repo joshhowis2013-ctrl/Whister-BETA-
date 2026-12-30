@@ -2,6 +2,8 @@
 
 A fork of this repository is a copy of the website, not a copy of the Whister browser, the security API, or the forum API. Replace every Whister-specific name, host, and remote endpoint before treating the fork as a separate site.
 
+You can find the patches and files for the browser at https://github.com/joshhowis2013-ctrl/Whister-Browser-Patches-
+
 This repository has no `LICENSE` file. Check with the copyright holder before redistributing a fork. `chromium/BRANDING` currently says `Copyright 2026 The Whister Authors. All rights reserved.`
 
 ## Branding
