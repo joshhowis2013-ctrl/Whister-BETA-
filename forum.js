@@ -5,7 +5,7 @@
 
   function mountPreviewSignIn() {
     var host = document.getElementById("forum-preview-signin");
-    if (!host || !config.preview) return;
+    if (!host || !config.preview || document.getElementById("forum-login-link")) return;
     host.hidden = false;
     var form = document.createElement("form");
     form.className = "forum-form";
@@ -690,7 +690,7 @@
     var form = document.getElementById("forum-name-form");
     if (!status || !link) return;
     link.hidden = false;
-    link.href = API + "/api/auth/login?return_to=" + encodeURIComponent(forumReturnUrl());
+    link.href = "https://forum-api.whisterbrowser.com/api/auth/login?return_to=" + encodeURIComponent(forumReturnUrl());
     var already = document.getElementById("forum-login-already");
     var proceed = document.getElementById("forum-login-continue");
     if (proceed) proceed.href = forumReturnUrl();
@@ -759,10 +759,7 @@
       host.append(avatar, name, renderBadges(user.badges || me.badges || [], 3), out);
     } catch (error) {
       host.replaceChildren();
-      if (config.preview) {
-        host.hidden = true;
-        return;
-      }
+      host.hidden = false;
       var signIn = el("a", "forum-button", "Sign in");
       signIn.href = SIGN_IN + "?return=" + encodeURIComponent(location.href);
       host.appendChild(signIn);
