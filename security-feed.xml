@@ -5,7 +5,7 @@
     <link>https://whisterbeta.whisterbrowser.com/security-incidents.html</link>
     <description>Public Whister security incidents, including severity, status, and summary.</description>
     <language>en</language>
-    <lastBuildDate>Wed, 30 Dec 2026 10:21:53 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 11:21:47 +0000</lastBuildDate>
     <item>
       <title>Installer keeps an existing Whister updater instead of replacing it</title>
       <link>https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-29-installer-keeps-an-existing-whister-updater-instead-of-replacing-it-21a0fc96</link>
@@ -29,62 +29,6 @@
       <pubDate>Tue, 29 Dec 2026 16:28:05 +0000</pubDate>
       <category>LOW</category>
       <description>Severity: LOW. Status: Resolved. A preview build of the whisterbeta Worker for PR #10 at 16:19 Dublin time on 29 Dec 2026 uploaded the repository's .git metadata, .github/workflows/security-feed.yml and a generated wrangler.jsonc as public static assets on preview URLs. No Cloudflare secrets or credentials were included, and production was not affected. It was closed by adding .assetsignore rules to the preview build and by deleting the old preview deployment that served the exposed files, verified at 16:27 Dublin.</description>
-    </item>
-    <item>
-      <title>Updater and installer bundled a vulnerable .NET runtime</title>
-      <link>https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-29-updater-and-installer-bundled-a-vulnerable-net-runtime-1e535131</link>
-      <guid isPermaLink="true">https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-29-updater-and-installer-bundled-a-vulnerable-net-runtime-1e535131</guid>
-      <pubDate>Tue, 29 Dec 2026 10:35:10 +0000</pubDate>
-      <category>MEDIUM</category>
-      <description>Severity: MEDIUM. Status: Resolved. Found 29 Dec 2026 during an internal security review of joshhowis2013-ctrl/Whister-Browser-Patches-. Committed updater and installer binaries bundled .NET 10.0.15, which is affected by published .NET security advisories fixed in 10.0.16. Fixed in PR #8: committed binaries were removed, and the apps are rebuilt from source on .NET runtime 10.0.16 or later. Fix: https://github.com/joshhowis2013-ctrl/Whister-Browser-Patches-/pull/8 (merged 29 Dec 2026).</description>
-    </item>
-    <item>
-      <title>Phishing protection was off by default</title>
-      <link>https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-29-phishing-protection-was-off-by-default-f32a60cd</link>
-      <guid isPermaLink="true">https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-29-phishing-protection-was-off-by-default-f32a60cd</guid>
-      <pubDate>Tue, 29 Dec 2026 10:35:07 +0000</pubDate>
-      <category>MEDIUM</category>
-      <description>Severity: MEDIUM. Status: Resolved. Found 29 Dec 2026 during an internal security review of joshhowis2013-ctrl/Whister-Browser-Patches-. With cloud Safe Browsing disabled in Whister builds, the bundled uBlock Origin did not enable its phishing filter list by default. Fixed in PR #8: the phishing list is now enabled by default alongside the existing malware lists. Fix: https://github.com/joshhowis2013-ctrl/Whister-Browser-Patches-/pull/8 (merged 29 Dec 2026).</description>
-    </item>
-    <item>
-      <title>Automated dependency monitoring was not configured</title>
-      <link>https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-29-automated-dependency-monitoring-was-not-configured-58d59f90</link>
-      <guid isPermaLink="true">https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-29-automated-dependency-monitoring-was-not-configured-58d59f90</guid>
-      <pubDate>Tue, 29 Dec 2026 10:35:04 +0000</pubDate>
-      <category>MEDIUM</category>
-      <description>Severity: MEDIUM. Status: Resolved. Found 29 Dec 2026 during an internal security review of joshhowis2013-ctrl/Whister-Browser-Patches-. No dependency update monitoring was configured. Fixed in PR #8 by adding a weekly Dependabot configuration for GitHub Actions, the .NET updater and installer projects, and the bundled uBlock Origin packages. Fix: https://github.com/joshhowis2013-ctrl/Whister-Browser-Patches-/pull/8 (merged 29 Dec 2026).</description>
-    </item>
-    <item>
-      <title>Default branches were unprotected</title>
-      <link>https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-29-default-branches-were-unprotected-6e15fdf6</link>
-      <guid isPermaLink="true">https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-29-default-branches-were-unprotected-6e15fdf6</guid>
-      <pubDate>Tue, 29 Dec 2026 10:35:01 +0000</pubDate>
-      <category>MEDIUM</category>
-      <description>Severity: MEDIUM. Status: Resolved. Found 29 Dec 2026 during an internal security review of joshhowis2013-ctrl/Whister-Browser-Patches-. Neither default branch blocked force pushes or deletion. Fixed on 29 Dec 2026 with repository rulesets blocking force pushes and branch deletion on both default branches.</description>
-    </item>
-    <item>
-      <title>Release could build a different checkout than the reviewed commit</title>
-      <link>https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-29-release-could-build-a-different-checkout-than-the-reviewed-commit-3bc62f29</link>
-      <guid isPermaLink="true">https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-29-release-could-build-a-different-checkout-than-the-reviewed-commit-3bc62f29</guid>
-      <pubDate>Tue, 29 Dec 2026 10:34:58 +0000</pubDate>
-      <category>MEDIUM</category>
-      <description>Severity: MEDIUM. Status: Resolved. Found 29 Dec 2026 during an internal security review of joshhowis2013-ctrl/Whister-Browser-Patches-. The build script always used a fixed local directory instead of the commit the workflow checked out, so a signed release might not match reviewed code. Fixed in PR #8: the script builds from its own checkout and refuses to release unless the checkout is clean and matches the workflow commit. Fix: https://github.com/joshhowis2013-ctrl/Whister-Browser-Patches-/pull/8 (merged 29 Dec 2026).</description>
-    </item>
-    <item>
-      <title>Release builds ran without environment protection</title>
-      <link>https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-29-release-builds-ran-without-environment-protection-73242b4b</link>
-      <guid isPermaLink="true">https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-29-release-builds-ran-without-environment-protection-73242b4b</guid>
-      <pubDate>Tue, 29 Dec 2026 10:34:54 +0000</pubDate>
-      <category>MEDIUM</category>
-      <description>Severity: MEDIUM. Status: Resolved. Found 29 Dec 2026 during an internal security review of joshhowis2013-ctrl/Whister-Browser-Patches-. The release workflow ran on a persistent self-hosted runner that also handles the update-manifest signing key and release upload credentials, with no protected environment, branch restriction or explicit token permissions. Fixed in PR #8: the release job now runs only from master in a protected `release` environment with read-only token permissions. Fix: https://github.com/joshhowis2013-ctrl/Whister-Browser-Patches-/pull/8 (merged 29 Dec 2026).</description>
-    </item>
-    <item>
-      <title>DOM cross-site scripting (XSS) on the Whister security page</title>
-      <link>https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-29-dom-cross-site-scripting-xss-on-the-whister-security-page-3c9ccb06</link>
-      <guid isPermaLink="true">https://whisterbeta.whisterbrowser.com/security-incident.html?incident=2026-12-29-dom-cross-site-scripting-xss-on-the-whister-security-page-3c9ccb06</guid>
-      <pubDate>Tue, 29 Dec 2026 10:06:05 +0000</pubDate>
-      <category>HIGH</category>
-      <description>Severity: HIGH. Status: Resolved. Found 29 Dec 2026 during an internal security review. On the Whister security page, the q search parameter in the URL was inserted into the page without escaping when an incident search returned no results, and the incident.date value was inserted into an HTML attribute without escaping. A crafted link could run script on the Whister site. Status: fix in progress in https://github.com/joshhowis2013-ctrl/Whister-BETA-/pull/7, which escapes these values and fixes the same pattern on the privacy companion page.</description>
     </item>
     <item>
       <title>Signed update flow lacks anti-rollback protection</title>
